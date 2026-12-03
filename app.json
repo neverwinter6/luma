@@ -1,17 +1,21 @@
 {
   "expo": {
-    "name": "luma",
+    "name": "Luma",
     "slug": "luma",
+    "scheme": "luma",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F4EF",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.luma.day"
     },
     "android": {
+      "package": "com.luma.day",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F55036",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +23,28 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "name": "Luma — AI work copilot",
+      "shortName": "Luma",
+      "lang": "en",
+      "themeColor": "#F55036",
+      "backgroundColor": "#F4F4EF",
+      "display": "standalone",
+      "orientation": "portrait",
+      "startUrl": "./"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F4EF"
+        }
+      ]
+    ]
   }
 }

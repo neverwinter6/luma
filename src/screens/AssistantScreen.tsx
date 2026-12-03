@@ -1,0 +1,743 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Keyboard,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  CircleCheck,
+  Plus,
+  Settings2,
+  SquarePen,
+} from 'lucide-react-native';
+import { format } from 'date-fns';
+import type { AssistantAction, ChatMessage } from '../types';
+import { useAppStore } from '../store/AppStore';
+import { Txt } from '../components/Txt';
+import { Orb } from '../components/Orb';
+import { Wordmark } from '../components/Wordmark';
+import { IconButton } from '../components/Buttons';
+import { colors, fonts } from '../theme';
+import {
+  formatEventTime,
+  formatTime,
+  getRelativeDayLabel,
+  isEventOnDay,
+  toDateKey,
+} from '../lib/dates';
+
+type Props = {
+  onOpenSettings: () => void;
+};
+
+const PROMPTS = [
+  { label: 'Plan my afternoon', prompt: 'Plan my afternoon' },
+  { label: "What's on today?", prompt: "What's on my plate today?" },
+  {
+    label: 'Capture a task',
+    prompt: 'Add a task to review the budget tomorrow',
+  },
+  { label: 'Block focus time', prompt: 'Block focus time tomorrow at 9am' },
+];
+
+function Receipt({ action }: { action: AssistantAction }) {
+  let icon = <Check size={12} color={colors.white} strokeWidth={2.4} />;
+  let label = '';
+  let detail = '';
+
+  if (action.kind === 'create_task') {
+    icon = <CircleCheck size={12} color={colors.white} strokeWidth={2.1} />;
+    label = 'Task added';
+    detail = `${action.title}${action.dueDate ? ` · ${getRelativeDayLabel(action.dueDate).toLowerCase()}` : ''}${action.time ? ` at ${formatTime(action.time)}` : ''}`;
+  } else if (action.kind === 'create_event') {
+    icon = <CalendarDays size={12} color={colors.white} strokeWidth={2.1} />;
+    label = 'Calendar updated';
+    detail = `${action.title} · ${formatEventTime(action.start, action.end)}`;
+  } else if (action.kind === 'complete_task') {
+    icon = <Check size={12} color={colors.white} strokeWidth={2.5} />;
+    label = 'Task completed';
+    detail = action.title;
+  } else if (action.kind === 'reschedule_task') {
+    icon = <CalendarDays size={12} color={colors.white} strokeWidth={2.1} />;
+    label = 'Task rescheduled';
+    detail = `${action.title} · ${getRelativeDayLabel(action.dueDate).toLowerCase()}`;
+  }
+
+  return (
+    <View style={styles.receipt}>
+      <View style={styles.receiptIcon}>{icon}</View>
+      <View style={styles.receiptText}>
+        <Txt style={styles.receiptLabel}>{label}</Txt>
+        <Txt style={styles.receiptDetail} numberOfLines={2}>
+          {detail}
+        </Txt>
+      </View>
+      <ArrowUpRight size={13} color={colors.faint} strokeWidth={1.9} />
+    </View>
+  );
+}
+
+function MessageBubble({ message }: { message: ChatMessage }) {
+  const isUser = message.role === 'user';
+
+  if (isUser) {
+    return (
+      <View style={styles.userRow}>
+        <View style={styles.userBubble}>
+          <Txt style={styles.userText}>{message.text}</Txt>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.assistantRow}>
+      <View style={styles.assistantRail}>
+        <Orb size={22} />
+      </View>
+      <View style={styles.assistantContent}>
+        <Txt style={styles.assistantLabel}>Luma</Txt>
+        <Txt style={styles.assistantText}>{message.text}</Txt>
+        {message.actions?.length ? (
+          <View style={styles.receipts}>
+            {message.actions.map((action, index) => (
+              <Receipt key={`${message.id}_${index}`} action={action} />
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export function AssistantScreen({ onOpenSettings }: Props) {
+  const { data, profile, typing, sendMessage, clearChat } = useAppStore();
+  const [input, setInput] = useState('');
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const insets = useSafeAreaInsets();
+  const hasUserMessages = data.messages.some((message) => message.role === 'user');
+  const today = toDateKey(new Date());
+  const todayEvents = data.events.filter((event) => isEventOnDay(event.start, today));
+  const openToday = data.tasks
+    .filter((task) => !task.done && task.dueDate === today)
+    .sort((a, b) => {
+      const order = { high: 0, medium: 1, low: 2 } as const;
+      return order[a.priority] - order[b.priority];
+    });
+  const nextEvent =
+    data.events
+      .filter((event) => new Date(event.end) > new Date())
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())[0] ?? null;
+  const nextWhen = nextEvent
+    ? `${getRelativeDayLabel(toDateKey(new Date(nextEvent.start)))} · ${format(
+        new Date(nextEvent.start),
+        'h:mm a',
+      )}`
+    : '';
+
+  useEffect(() => {
+    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    return () => clearTimeout(timer);
+  }, [data.messages.length, typing]);
+
+  const handleSend = () => {
+    const text = input.trim();
+    if (!text || typing) return;
+    setInput('');
+    Keyboard.dismiss();
+    sendMessage(text);
+  };
+
+  const sendSuggestion = (suggestion: string) => {
+    if (typing) return;
+    sendMessage(suggestion);
+  };
+
+  const modelLabel =
+    profile.aiMode === 'cloud' && profile.apiKey
+      ? profile.model || 'CLOUD'
+      : 'LUMA-1';
+  const modelMode = profile.aiMode === 'cloud' && profile.apiKey ? 'CLOUD' : 'ON-DEVICE';
+
+  return (
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <View style={styles.header}>
+        <View style={styles.headerIdentity}>
+          <Wordmark size={24} />
+          <View style={styles.modePill}>
+            <View style={styles.modeDot} />
+            <Txt style={styles.modeText}>{modelMode}</Txt>
+          </View>
+        </View>
+        <View style={styles.headerActions}>
+          <IconButton
+            onPress={clearChat}
+            accessibilityLabel="Start a new conversation"
+            size={34}
+          >
+            <SquarePen size={15} color={colors.inkSoft} strokeWidth={1.9} />
+          </IconButton>
+          <IconButton
+            onPress={onOpenSettings}
+            accessibilityLabel="Open settings"
+            size={34}
+          >
+            <Settings2 size={15} color={colors.inkSoft} strokeWidth={1.9} />
+          </IconButton>
+        </View>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        style={styles.chat}
+        contentContainerStyle={styles.chatContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+      >
+        <View style={styles.chatIntro}>
+          <Txt style={styles.dateLabel}>
+            {new Date()
+              .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+              .toUpperCase()}
+          </Txt>
+          <View style={styles.introLine} />
+        </View>
+
+        {data.messages.map((message) => (
+          <MessageBubble key={message.id} message={message} />
+        ))}
+
+        {!hasUserMessages ? (
+          <>
+            <View style={styles.contextPanel}>
+              <View style={styles.contextHeader}>
+                <Txt style={styles.contextLabel}>Today, as I see it</Txt>
+                <Txt style={styles.contextCount}>
+                  {String(openToday.length).padStart(2, '0')} OPEN /{' '}
+                  {String(todayEvents.length).padStart(2, '0')} EVENTS
+                </Txt>
+              </View>
+              <View style={styles.contextDivider} />
+              <View style={styles.contextLine}>
+                <View style={[styles.contextDot, { backgroundColor: colors.lime }]} />
+                <Txt style={styles.contextText} numberOfLines={1}>
+                  {openToday[0] ? `Top priority · ${openToday[0].title}` : 'No open tasks today.'}
+                </Txt>
+              </View>
+              <View style={styles.contextLine}>
+                <View style={[styles.contextDot, { backgroundColor: colors.green }]} />
+                <Txt style={styles.contextText} numberOfLines={1}>
+                  {nextEvent ? `Next up · ${nextEvent.title} · ${nextWhen}` : 'Nothing else scheduled.'}
+                </Txt>
+              </View>
+            </View>
+
+            <View style={styles.promptSection}>
+              <Txt style={styles.promptLabel}>Start with</Txt>
+              <View style={styles.promptGrid}>
+                {PROMPTS.map((item) => (
+                  <Pressable
+                    key={item.label}
+                    onPress={() => sendSuggestion(item.prompt)}
+                    style={({ pressed }) => [styles.promptCard, pressed && styles.pressed]}
+                  >
+                    <Plus size={13} color={colors.lime} strokeWidth={2.2} />
+                    <Txt style={styles.promptText}>{item.label}</Txt>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </>
+        ) : null}
+
+        {typing ? (
+          <View style={styles.assistantRow}>
+            <View style={styles.assistantRail}>
+              <Orb size={22} />
+            </View>
+            <View style={styles.assistantContent}>
+              <Txt style={styles.assistantLabel}>Luma</Txt>
+              <View style={styles.typingRow}>
+                <View style={[styles.typingDot, { opacity: 0.35 }]} />
+                <View style={[styles.typingDot, { opacity: 0.65 }]} />
+                <View style={styles.typingDot} />
+                <Txt style={styles.typingText}>thinking</Txt>
+              </View>
+            </View>
+          </View>
+        ) : null}
+
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+
+      {hasUserMessages ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.quickScroll}
+          contentContainerStyle={styles.quickRow}
+          keyboardShouldPersistTaps="handled"
+        >
+          {['Plan my afternoon', "What's next?", 'What matters most?'].map((label) => (
+            <Pressable
+              key={label}
+              onPress={() => sendSuggestion(label)}
+              style={({ pressed }) => [styles.quickChip, pressed && styles.pressed]}
+            >
+              <Txt style={styles.quickChipText}>{label}</Txt>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
+
+      <View
+        style={[
+          styles.composerWrap,
+          { paddingBottom: Math.max(insets.bottom, 10) + 74 },
+        ]}
+      >
+        <View style={styles.composer}>
+          <TextInput
+            value={input}
+            onChangeText={setInput}
+            placeholder="Ask Luma anything..."
+            placeholderTextColor={colors.faint}
+            style={styles.input}
+            multiline
+            maxLength={600}
+            returnKeyType="send"
+            onKeyPress={(event: any) => {
+              if (
+                Platform.OS === 'web' &&
+                event.nativeEvent?.key === 'Enter' &&
+                !event.nativeEvent?.shiftKey
+              ) {
+                event.preventDefault?.();
+                handleSend();
+              }
+            }}
+          />
+          <View style={styles.composerFooter}>
+            <Pressable onPress={onOpenSettings} style={styles.modelPicker}>
+              <View style={styles.modelPickerDot} />
+              <Txt style={styles.modelPickerText}>{modelLabel.toUpperCase()}</Txt>
+              <Txt style={styles.modelPickerChevron}>⌄</Txt>
+            </Pressable>
+            <Pressable
+              onPress={handleSend}
+              disabled={!input.trim() || typing}
+              style={({ pressed }) => [
+                styles.sendButton,
+                (!input.trim() || typing) && styles.sendButtonDisabled,
+                pressed && styles.pressed,
+              ]}
+              accessibilityLabel="Send message"
+            >
+              <ArrowUp
+                size={17}
+                color={!input.trim() || typing ? colors.faint : colors.white}
+                strokeWidth={2.4}
+              />
+            </Pressable>
+          </View>
+        </View>
+        <Txt style={styles.disclaimer}>
+          Luma can make mistakes. Your data is stored on this device.
+        </Txt>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  headerIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  modePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 22,
+    paddingHorizontal: 7,
+    borderRadius: 5,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  modeDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.green,
+  },
+  modeText: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 7.5,
+    letterSpacing: 0.55,
+    color: colors.muted,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  chat: {
+    flex: 1,
+  },
+  chatContent: {
+    paddingHorizontal: 17,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
+  chatIntro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 17,
+  },
+  dateLabel: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 8,
+    letterSpacing: 0.8,
+    color: colors.faint,
+  },
+  introLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.line,
+  },
+  assistantRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    marginBottom: 22,
+  },
+  assistantRail: {
+    paddingTop: 1,
+  },
+  assistantContent: {
+    flex: 1,
+    gap: 5,
+  },
+  assistantLabel: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 8,
+    letterSpacing: 1.15,
+    textTransform: 'uppercase',
+    color: colors.lime,
+  },
+  assistantText: {
+    fontFamily: fonts.sans,
+    fontSize: 13.8,
+    lineHeight: 21,
+    letterSpacing: -0.1,
+    color: colors.inkSoft,
+    maxWidth: '97%',
+  },
+  userRow: {
+    justifyContent: 'flex-end',
+    flexDirection: 'row',
+    marginBottom: 20,
+  },
+  userBubble: {
+    maxWidth: '84%',
+    backgroundColor: colors.surfaceStrong,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 10,
+    borderBottomRightRadius: 3,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  userText: {
+    fontFamily: fonts.medium,
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: colors.ink,
+  },
+  receipts: {
+    marginTop: 7,
+    gap: 6,
+  },
+  receipt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    backgroundColor: colors.surface,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: 9,
+  },
+  receiptIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 5,
+    backgroundColor: colors.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  receiptText: {
+    flex: 1,
+    gap: 1,
+  },
+  receiptLabel: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 7.5,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: colors.muted,
+  },
+  receiptDetail: {
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.ink,
+  },
+  contextPanel: {
+    backgroundColor: colors.surface,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    marginLeft: 32,
+    marginBottom: 18,
+    gap: 8,
+  },
+  contextHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  contextLabel: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 8,
+    letterSpacing: 0.85,
+    textTransform: 'uppercase',
+    color: colors.inkSoft,
+  },
+  contextCount: {
+    fontFamily: fonts.mono,
+    fontSize: 7.5,
+    letterSpacing: 0.4,
+    color: colors.faint,
+  },
+  contextDivider: {
+    height: 1,
+    backgroundColor: colors.line,
+  },
+  contextLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  contextDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 1,
+  },
+  contextText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 10.5,
+    lineHeight: 15,
+    color: colors.inkSoft,
+  },
+  promptSection: {
+    marginLeft: 32,
+    marginBottom: 20,
+  },
+  promptLabel: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 8,
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    color: colors.faint,
+    marginBottom: 8,
+  },
+  promptGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+  },
+  promptCard: {
+    width: '48.7%',
+    minHeight: 45,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 7,
+  },
+  promptText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: colors.inkSoft,
+  },
+  pressed: {
+    opacity: 0.62,
+  },
+  typingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    height: 20,
+  },
+  typingDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.inkSoft,
+  },
+  typingText: {
+    marginLeft: 6,
+    fontFamily: fonts.mono,
+    fontSize: 8,
+    letterSpacing: 0.5,
+    color: colors.faint,
+  },
+  bottomSpacer: {
+    height: 8,
+  },
+  quickScroll: {
+    flexGrow: 0,
+    maxHeight: 40,
+  },
+  quickRow: {
+    paddingHorizontal: 17,
+    paddingVertical: 6,
+    gap: 6,
+  },
+  quickChip: {
+    height: 28,
+    borderRadius: 7,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickChipText: {
+    fontFamily: fonts.medium,
+    fontSize: 10.5,
+    color: colors.muted,
+  },
+  composerWrap: {
+    paddingHorizontal: 14,
+    paddingTop: 5,
+    backgroundColor: colors.bg,
+  },
+  composer: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingTop: 10,
+    paddingBottom: 8,
+  },
+  input: {
+    minHeight: 38,
+    maxHeight: 96,
+    fontFamily: fonts.sans,
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: colors.ink,
+    paddingTop: Platform.OS === 'web' ? 8 : 5,
+    paddingBottom: Platform.OS === 'web' ? 8 : 5,
+  },
+  composerFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingTop: 5,
+  },
+  modelPicker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 26,
+    paddingHorizontal: 7,
+    borderRadius: 5,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  modelPickerDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.green,
+  },
+  modelPickerText: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 7.5,
+    letterSpacing: 0.5,
+    color: colors.muted,
+  },
+  modelPickerChevron: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    lineHeight: 11,
+    color: colors.faint,
+    marginTop: -2,
+  },
+  sendButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: colors.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendButtonDisabled: {
+    backgroundColor: colors.surfaceStrong,
+  },
+  disclaimer: {
+    textAlign: 'center',
+    fontFamily: fonts.mono,
+    fontSize: 7.5,
+    letterSpacing: 0.25,
+    lineHeight: 11,
+    color: colors.faint,
+    marginTop: 6,
+    marginBottom: 2,
+  },
+});
