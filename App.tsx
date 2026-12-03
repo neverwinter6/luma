@@ -16,15 +16,12 @@ import {
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
 import {
-  SpaceGrotesk_400Regular,
   SpaceGrotesk_500Medium,
-  SpaceGrotesk_600SemiBold,
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
 import {
   JetBrainsMono_400Regular,
   JetBrainsMono_500Medium,
-  JetBrainsMono_600SemiBold,
 } from '@expo-google-fonts/jetbrains-mono';
 import type { Task } from './src/types';
 import { AppStoreProvider, useAppStore } from './src/store/AppStore';
@@ -47,23 +44,18 @@ import { toDateKey } from './src/lib/dates';
 import { syncReminders } from './src/lib/notifications';
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({
+  // Fonts load in the background. Rendering immediately avoids a blank black
+  // screen on slow mobile networks; text swaps to the brand fonts once ready.
+  useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
-    SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,
     JetBrainsMono_400Regular,
     JetBrainsMono_500Medium,
-    JetBrainsMono_600SemiBold,
   });
-
-  if (!fontsLoaded && !fontError) {
-    return <View style={styles.loading} />;
-  }
 
   return (
     <SafeAreaProvider>
