@@ -83,7 +83,7 @@ export function DesktopSidebar({
                 pressed && styles.pressed,
               ]}
             >
-              <AgentAvatar agent={agent} size={34} />
+              <AgentAvatar agent={agent} size={38} />
               <View style={styles.chatText}>
                 <Txt style={styles.chatName} numberOfLines={1}>
                   {agent.name}

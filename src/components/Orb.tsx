@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../theme';
 
 type Props = {
@@ -10,38 +11,68 @@ type Props = {
 };
 
 /**
- * Luma's bot mark: a white keycap with a black face.
+ * Luma's bot mark: a glossy white keycap with a friendly black face.
  */
 export function Orb({ size = 36, glow = false }: Props) {
   return (
-    <View style={[styles.wrap, { width: size, height: size }]}>
+    <View
+      style={[
+        styles.wrap,
+        { width: size, height: size, borderRadius: size * 0.3 },
+        Platform.select({
+          web: { boxShadow: '0 4px 12px rgba(0,0,0,0.35)' },
+          default: {
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 3 },
+            shadowOpacity: 0.32,
+            shadowRadius: 6,
+            elevation: 4,
+          },
+        }),
+      ]}
+    >
       {glow ? (
         <View
           style={[
             styles.halo,
             {
-              width: size + 8,
-              height: size + 8,
-              borderRadius: (size + 8) * 0.3,
-              top: -4,
-              left: -4,
+              width: size + 10,
+              height: size + 10,
+              borderRadius: (size + 10) * 0.32,
+              top: -5,
+              left: -5,
             },
           ]}
         />
       ) : null}
-      <View
+      <LinearGradient
+        colors={['#FFFFFF', '#F7F7F2', '#E7E7DF']}
+        start={{ x: 0.15, y: 0 }}
+        end={{ x: 0.85, y: 1 }}
         style={[
           styles.tile,
           {
             width: size,
             height: size,
-            borderRadius: size * 0.28,
+            borderRadius: size * 0.3,
           },
         ]}
       >
-        <Svg width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24">
-          <Circle cx="8.2" cy="9.1" r="1.45" fill={colors.dark} />
-          <Circle cx="15.8" cy="9.1" r="1.45" fill={colors.dark} />
+        <View
+          style={[
+            styles.keycapHighlight,
+            {
+              width: size * 0.56,
+              height: size * 0.22,
+              borderRadius: size * 0.12,
+              top: size * 0.08,
+              left: size * 0.12,
+            },
+          ]}
+        />
+        <Svg width={size * 0.68} height={size * 0.68} viewBox="0 0 24 24">
+          <Circle cx="8.2" cy="9.1" r="1.5" fill={colors.dark} />
+          <Circle cx="15.8" cy="9.1" r="1.5" fill={colors.dark} />
           <Path
             d="M7.4 14.3c1.2 2.2 2.7 3.3 4.6 3.3s3.4-1.1 4.6-3.3"
             stroke={colors.dark}
@@ -50,7 +81,7 @@ export function Orb({ size = 36, glow = false }: Props) {
             fill="none"
           />
         </Svg>
-      </View>
+      </LinearGradient>
     </View>
   );
 }
@@ -63,12 +94,18 @@ const styles = StyleSheet.create({
   halo: {
     position: 'absolute',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   tile: {
-    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.65)',
+  },
+  keycapHighlight: {
+    position: 'absolute',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    transform: [{ rotate: '-8deg' }],
   },
 });

@@ -2,7 +2,7 @@
 
 A desktop-first AI work copilot for tasks and calendar, built with Expo and React Native.
 
-Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, a persistent **Chats** sidebar, mac-style window chrome, smiley bot avatars, white pill actions, and restrained acid-green status accents.
+Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, a persistent **Chats** sidebar, mac-style window chrome, glossy 3D bot avatars, white pill actions, and restrained acid-green status accents.
 
 <p align="center">
   <img src="./docs/assistant.png" alt="Luma desktop workspace" />
@@ -16,7 +16,7 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 ## What it does
 
 - **Luma chat** — create tasks, book or move calendar blocks, complete tasks, get a daily overview, and ask what to focus on.
-- **Persistent bot roster** — desktop gets a permanent Chats sidebar with Luma plus Planner, Runner, and Scheduler; mobile gets the same roster in a slide-in drawer.
+- **Persistent bot roster** — desktop gets a permanent Chats sidebar with Luma plus Planner, Runner, and Scheduler; mobile gets the same roster in a slide-in drawer. Each bot is a glossy 3D avatar with its own color and expression.
 - **Today** — live AI brief, workday metrics, next event, priorities, and a 25-minute focus mode.
 - **Tasks** — projects, priorities, due dates, times, notes, filters, and full create/edit/complete/delete flows.
 - **Calendar** — week strip, full month picker, day agenda, colored category rails, free-time insight, and event editing.
@@ -37,9 +37,13 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 | Metadata | JetBrains Mono 400–500 |
 | Brand | Space Grotesk |
 
+<p align="center">
+  <img src="./docs/avatars.png" width="300" alt="Glossy 3D bot avatars" />
+</p>
+
 On desktop the app renders as a 1180px window with traffic-light chrome, a 264px **Chats** sidebar, and a centered conversation column. On narrow screens the sidebar becomes a slide-in roster and the bottom bar keeps Today, Tasks, Calendar, and Luma one tap away.
 
-Assistant messages are plain text on the canvas, user messages are white rounded panels, actions appear as bordered receipts, and the composer carries the model selector. Bot avatars share a simple face system, mirroring the colorful agent roster of the reference.
+Assistant messages are plain text on the canvas, user messages are white rounded panels, actions appear as bordered receipts, and the composer carries the model selector. The bot roster uses a shared clay/gloss system with individual expressions: calm Planner, grinning Runner, and surprised Scheduler.
 
 > Visual direction is inspired by the dark, bot-roster interface of xAI's Grok Bot. This project is not affiliated with or endorsed by xAI.
 

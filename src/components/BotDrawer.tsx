@@ -123,7 +123,7 @@ export function BotDrawer({
                   pressed && styles.pressed,
                 ]}
               >
-                <AgentAvatar agent={agent} size={35} />
+                <AgentAvatar agent={agent} size={38} />
                 <View style={styles.agentText}>
                   <Txt style={styles.agentName}>{agent.name}</Txt>
                   <Txt style={styles.agentRole}>{agent.role}</Txt>
