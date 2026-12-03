@@ -2,40 +2,40 @@ import { Platform } from 'react-native';
 
 /**
  * Luma design tokens.
- * A restrained, Groq-inspired system: cool stone surfaces, near-black panels,
- * one electric orange accent, and tight grotesk / mono typography.
+ * Near-black bot workspace: charcoal panels, white pill actions, acid-green
+ * status accents, and a roster of colored bot avatars.
  */
 export const colors = {
-  bg: '#F4F4EF',
-  bgDeep: '#EAEAE3',
-  surface: '#FFFFFF',
-  surfaceAlt: '#F7F7F2',
-  surfaceStrong: '#ECECE5',
-  ink: '#161616',
-  inkSoft: '#2D2F33',
-  muted: '#686861',
-  faint: '#9C9C94',
-  line: '#E1E1D8',
-  lineStrong: '#CECEC3',
-  lime: '#F55036',
-  limeSoft: '#FCE9E4',
-  limeDeep: '#D94125',
-  dark: '#0C0C0C',
-  darkSoft: '#1A1A1A',
-  peach: '#C88715',
-  peachSoft: '#FAF2DF',
-  lavender: '#1F7A4C',
-  lavenderSoft: '#EAF3EE',
-  blue: '#77776F',
-  blueSoft: '#F1F1EB',
+  bg: '#070707',
+  bgDeep: '#000000',
+  surface: '#0D0D0D',
+  surfaceAlt: '#121212',
+  surfaceStrong: '#1A1A1A',
+  ink: '#F2F2EF',
+  inkSoft: '#D0D0CB',
+  muted: '#8A8A85',
+  faint: '#60605C',
+  line: '#232322',
+  lineStrong: '#343431',
+  lime: '#B8F65D',
+  limeSoft: 'rgba(184, 246, 93, 0.10)',
+  limeDeep: '#9CDE3D',
+  dark: '#0A0A0A',
+  darkSoft: '#141414',
+  peach: '#FFB067',
+  peachSoft: 'rgba(255, 176, 103, 0.11)',
+  lavender: '#C4A7FF',
+  lavenderSoft: 'rgba(196, 167, 255, 0.11)',
+  blue: '#77C8FF',
+  blueSoft: 'rgba(119, 200, 255, 0.10)',
   white: '#FFFFFF',
-  danger: '#BE402B',
-  dangerSoft: '#FBEAE6',
-  green: '#1F7A4C',
-  greenSoft: '#EAF3EE',
-  amber: '#C88715',
-  amberSoft: '#FAF2DF',
-  overlay: 'rgba(14, 14, 14, 0.5)',
+  danger: '#FF6B57',
+  dangerSoft: 'rgba(255, 107, 87, 0.12)',
+  green: '#7BE0A3',
+  greenSoft: 'rgba(123, 224, 163, 0.10)',
+  amber: '#FFD166',
+  amberSoft: 'rgba(255, 209, 102, 0.10)',
+  overlay: 'rgba(0, 0, 0, 0.68)',
 };
 
 export const fonts = {
@@ -43,12 +43,13 @@ export const fonts = {
   medium: 'Inter_500Medium',
   semi: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
-  display: 'SpaceGrotesk_700Bold',
-  displayMedium: 'SpaceGrotesk_600SemiBold',
-  serif: 'SpaceGrotesk_600SemiBold',
-  serifItalic: 'SpaceGrotesk_400Regular',
+  display: 'Inter_600SemiBold',
+  displayMedium: 'Inter_500Medium',
+  serif: 'Inter_500Medium',
+  serifItalic: 'Inter_400Regular',
   mono: 'JetBrainsMono_400Regular',
   monoMedium: 'JetBrainsMono_500Medium',
+  wordmark: 'SpaceGrotesk_700Bold',
 };
 
 export const radius = {
@@ -61,25 +62,25 @@ export const radius = {
 
 export const shadow = Platform.select({
   web: {
-    boxShadow: '0 24px 80px rgba(0, 0, 0, 0.22)',
+    boxShadow: '0 30px 90px rgba(0, 0, 0, 0.55)',
   },
   default: {
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.18,
-    shadowRadius: 36,
-    elevation: 12,
+    shadowOffset: { width: 0, height: 24 },
+    shadowOpacity: 0.5,
+    shadowRadius: 50,
+    elevation: 16,
   },
 });
 
 export const softShadow = Platform.select({
   web: {
-    boxShadow: '0 1px 2px rgba(20, 20, 20, 0.04)',
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.02)',
   },
   default: {
-    shadowColor: '#141414',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.3,
     shadowRadius: 2,
     elevation: 1,
   },
@@ -88,26 +89,26 @@ export const softShadow = Platform.select({
 export const categoryColor = (category: string) => {
   switch (category) {
     case 'meeting':
-      return colors.lime;
-    case 'focus':
-      return colors.green;
-    case 'personal':
-      return colors.amber;
-    default:
       return colors.blue;
+    case 'focus':
+      return colors.lime;
+    case 'personal':
+      return colors.peach;
+    default:
+      return colors.lavender;
   }
 };
 
 export const categorySoftColor = (category: string) => {
   switch (category) {
     case 'meeting':
-      return colors.limeSoft;
-    case 'focus':
-      return colors.greenSoft;
-    case 'personal':
-      return colors.amberSoft;
-    default:
       return colors.blueSoft;
+    case 'focus':
+      return colors.limeSoft;
+    case 'personal':
+      return colors.peachSoft;
+    default:
+      return colors.lavenderSoft;
   }
 };
 
@@ -116,11 +117,11 @@ export const projectColor = (project: string) => {
     case 'Northwind':
       return colors.lime;
     case 'Studio':
-      return '#8A8A82';
+      return colors.blue;
     case 'Meridian':
-      return colors.amber;
+      return colors.peach;
     case 'Personal':
-      return colors.green;
+      return colors.lavender;
     default:
       return colors.lineStrong;
   }
@@ -129,7 +130,7 @@ export const projectColor = (project: string) => {
 export const priorityColor = (priority: string) => {
   switch (priority) {
     case 'high':
-      return colors.lime;
+      return colors.peach;
     case 'medium':
       return colors.amber;
     default:

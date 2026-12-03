@@ -6,8 +6,8 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#F4F4EF",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070707",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.luma.day"
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.luma.day",
       "adaptiveIcon": {
-        "backgroundColor": "#F55036",
+        "backgroundColor": "#070707",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -28,8 +28,8 @@
       "name": "Luma — AI work copilot",
       "shortName": "Luma",
       "lang": "en",
-      "themeColor": "#F55036",
-      "backgroundColor": "#F4F4EF",
+      "themeColor": "#070707",
+      "backgroundColor": "#070707",
       "display": "standalone",
       "orientation": "portrait",
       "startUrl": "./"
@@ -42,7 +42,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#F4F4EF"
+          "backgroundColor": "#070707"
         }
       ]
     ]

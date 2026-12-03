@@ -10,8 +10,7 @@ type Props = {
 };
 
 /**
- * Luma's brand mark: an electric-orange tile with a black four-point spark.
- * The name is historical; it is intentionally flat and geometric.
+ * Luma's bot mark: a white rounded keycap with a black four-point spark.
  */
 export function Orb({ size = 36, glow = false, sparkleColor = colors.dark }: Props) {
   return (
@@ -23,7 +22,7 @@ export function Orb({ size = 36, glow = false, sparkleColor = colors.dark }: Pro
             {
               width: size + 8,
               height: size + 8,
-              borderRadius: (size + 8) * 0.28,
+              borderRadius: (size + 8) * 0.3,
               top: -4,
               left: -4,
             },
@@ -36,7 +35,7 @@ export function Orb({ size = 36, glow = false, sparkleColor = colors.dark }: Pro
           {
             width: size,
             height: size,
-            borderRadius: size * 0.22,
+            borderRadius: size * 0.27,
           },
         ]}
       >
@@ -59,10 +58,10 @@ const styles = StyleSheet.create({
   halo: {
     position: 'absolute',
     borderWidth: 1,
-    borderColor: 'rgba(245, 80, 54, 0.28)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   tile: {
-    backgroundColor: colors.lime,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

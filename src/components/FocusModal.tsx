@@ -212,12 +212,12 @@ export function FocusModal({ visible, onClose }: Props) {
               style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed]}
             >
               {running ? (
-                <Pause size={17} color={colors.ink} fill={colors.ink} strokeWidth={0} />
+                <Pause size={17} color={colors.dark} fill={colors.dark} strokeWidth={0} />
               ) : (
                 <Play
                   size={17}
-                  color={colors.ink}
-                  fill={colors.ink}
+                  color={colors.dark}
+                  fill={colors.dark}
                   strokeWidth={0}
                   style={{ marginLeft: 1 }}
                 />
@@ -364,8 +364,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   durationChipActive: {
-    backgroundColor: 'rgba(245,80,54,0.14)',
-    borderColor: 'rgba(245,80,54,0.55)',
+    backgroundColor: 'rgba(184,246,93,0.12)',
+    borderColor: 'rgba(184,246,93,0.45)',
   },
   durationChipDisabled: {
     opacity: 0.4,
@@ -381,8 +381,8 @@ const styles = StyleSheet.create({
   },
   primary: {
     height: 52,
-    borderRadius: 8,
-    backgroundColor: colors.lime,
+    borderRadius: 9,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily: fonts.semi,
     fontSize: 14,
-    color: colors.white,
+    color: colors.dark,
   },
   secondaryRow: {
     flexDirection: 'row',

@@ -19,7 +19,7 @@ export function Wordmark({ size = 23, light = false }: Props) {
           {
             fontSize: size,
             lineHeight: size * 1.05,
-            color: light ? colors.white : colors.lime,
+            color: light ? colors.white : colors.ink,
           },
         ]}
       >
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   word: {
-    fontFamily: fonts.display,
+    fontFamily: fonts.wordmark,
     letterSpacing: -1.1,
   },
 });

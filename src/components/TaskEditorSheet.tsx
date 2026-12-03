@@ -122,7 +122,6 @@ export function TaskEditorSheet({
             label={task ? 'Save changes' : 'Add task'}
             onPress={save}
             disabled={!title.trim()}
-            tone="lime"
           />
           {task && onDelete ? (
             <Pressable
@@ -403,8 +402,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   projectChipActive: {
-    backgroundColor: colors.dark,
-    borderColor: colors.dark,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   projectDot: {
     width: 6,
@@ -417,7 +416,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   projectTextActive: {
-    color: colors.lime,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   priorityRow: {
@@ -470,8 +469,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   dateChipActive: {
-    backgroundColor: colors.dark,
-    borderColor: colors.dark,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   dateChipText: {
     fontFamily: fonts.medium,
@@ -479,7 +478,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   dateChipTextActive: {
-    color: colors.lime,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   dateStepper: {
@@ -527,8 +526,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeChipActive: {
-    backgroundColor: colors.dark,
-    borderColor: colors.dark,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   timeText: {
     fontFamily: fonts.medium,
@@ -536,7 +535,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   timeTextActive: {
-    color: colors.lime,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   actions: {

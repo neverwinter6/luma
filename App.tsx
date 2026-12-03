@@ -28,6 +28,7 @@ import { CalendarScreen } from './src/screens/CalendarScreen';
 import { AssistantScreen } from './src/screens/AssistantScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { TabBar, type TabKey } from './src/components/TabBar';
+import { BotDrawer } from './src/components/BotDrawer';
 import { TaskEditorSheet } from './src/components/TaskEditorSheet';
 import { FocusModal } from './src/components/FocusModal';
 import { colors, shadow } from './src/theme';
@@ -63,9 +64,10 @@ export default function App() {
 
 function Root() {
   const { width, height } = useWindowDimensions();
-  const { addTask, updateTask, deleteTask } = useAppStore();
+  const { addTask, updateTask, deleteTask, clearChat } = useAppStore();
   const [tab, setTab] = useState<TabKey>('assistant');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const [taskSheetOpen, setTaskSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -101,17 +103,18 @@ function Root() {
                 height: framedHeight,
                 borderRadius: 24,
                 borderWidth: 1,
-                borderColor: '#D8D8D0',
+                borderColor: '#1F1F1F',
                 ...shadow,
               }
             : styles.appNative,
         ]}
       >
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         {tab === 'today' ? (
           <TodayScreen
             onNavigate={setTab}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenMenu={() => setDrawerOpen(true)}
             onEditTask={openEditTask}
             onStartFocus={() => setFocusOpen(true)}
           />
@@ -119,6 +122,7 @@ function Root() {
         {tab === 'tasks' ? (
           <TasksScreen
             onOpenAssistant={() => setTab('assistant')}
+            onOpenMenu={() => setDrawerOpen(true)}
             onCreateTask={openNewTask}
             onEditTask={openEditTask}
           />
@@ -127,10 +131,14 @@ function Root() {
           <CalendarScreen
             onEditTask={openEditTask}
             onOpenAssistant={() => setTab('assistant')}
+            onOpenMenu={() => setDrawerOpen(true)}
           />
         ) : null}
         {tab === 'assistant' ? (
-          <AssistantScreen onOpenSettings={() => setSettingsOpen(true)} />
+          <AssistantScreen
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenMenu={() => setDrawerOpen(true)}
+          />
         ) : null}
 
         <TabBar active={tab} onChange={setTab} />
@@ -139,6 +147,19 @@ function Root() {
           <View style={styles.overlay}>
             <SettingsScreen onClose={() => setSettingsOpen(false)} />
           </View>
+        ) : null}
+
+        {drawerOpen ? (
+          <BotDrawer
+            activeTab={tab}
+            onClose={() => setDrawerOpen(false)}
+            onNavigate={setTab}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onNewChat={() => {
+              setTab('assistant');
+              clearChat();
+            }}
+          />
         ) : null}
       </View>
 
@@ -171,7 +192,7 @@ function Root() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: '#070707',
   },
   outer: {
     flex: 1,
@@ -180,7 +201,7 @@ const styles = StyleSheet.create({
   outerFramed: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6E6DF',
+    backgroundColor: '#030303',
     overflow: 'hidden',
   },
   app: {

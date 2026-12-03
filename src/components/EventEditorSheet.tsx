@@ -43,10 +43,10 @@ const CATEGORY_OPTIONS: Array<{
   color: string;
   soft: string;
 }> = [
-  { key: 'meeting', label: 'Meeting', color: colors.lime, soft: colors.limeSoft },
-  { key: 'focus', label: 'Focus', color: colors.green, soft: colors.greenSoft },
-  { key: 'personal', label: 'Personal', color: colors.amber, soft: colors.amberSoft },
-  { key: 'work', label: 'Work', color: colors.blue, soft: colors.blueSoft },
+  { key: 'meeting', label: 'Meeting', color: colors.blue, soft: colors.blueSoft },
+  { key: 'focus', label: 'Focus', color: colors.lime, soft: colors.limeSoft },
+  { key: 'personal', label: 'Personal', color: colors.peach, soft: colors.peachSoft },
+  { key: 'work', label: 'Work', color: colors.lavender, soft: colors.lavenderSoft },
 ];
 
 function buildTimeSlots(selected: string): string[] {
@@ -142,7 +142,6 @@ export function EventEditorSheet({
             label={event ? 'Save changes' : 'Add to calendar'}
             onPress={save}
             disabled={!title.trim()}
-            tone="lime"
           />
           {event && onDelete ? (
             <Pressable
@@ -406,8 +405,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   quickChipActive: {
-    backgroundColor: colors.dark,
-    borderColor: colors.dark,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   quickChipText: {
     fontFamily: fonts.medium,
@@ -415,7 +414,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   quickChipTextActive: {
-    color: colors.lime,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   timeList: {
@@ -433,8 +432,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeChipActive: {
-    backgroundColor: colors.dark,
-    borderColor: colors.dark,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   timeChipText: {
     fontFamily: fonts.medium,
@@ -442,7 +441,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   timeChipTextActive: {
-    color: colors.lime,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   durationRow: {
@@ -469,7 +468,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   durationTextActive: {
-    color: colors.ink,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   categoryRow: {

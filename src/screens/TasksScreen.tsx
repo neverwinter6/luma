@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ArrowUpRight, Check, Plus, Inbox } from 'lucide-react-native';
+import { ArrowUpRight, Check, Menu, Plus, Inbox } from 'lucide-react-native';
 import type { Task } from '../types';
 import { useAppStore } from '../store/AppStore';
 import { Screen } from '../components/Screen';
@@ -23,11 +23,17 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 
 type Props = {
   onOpenAssistant: () => void;
+  onOpenMenu: () => void;
   onCreateTask: () => void;
   onEditTask: (task: Task) => void;
 };
 
-export function TasksScreen({ onOpenAssistant, onCreateTask, onEditTask }: Props) {
+export function TasksScreen({
+  onOpenAssistant,
+  onOpenMenu,
+  onCreateTask,
+  onEditTask,
+}: Props) {
   const { data, toggleTask } = useAppStore();
   const [filter, setFilter] = useState<Filter>('all');
   const today = toDateKey(new Date());
@@ -87,7 +93,17 @@ export function TasksScreen({ onOpenAssistant, onCreateTask, onEditTask }: Props
   return (
     <Screen>
       <View style={styles.topBar}>
-        <Wordmark size={24} />
+        <View style={styles.brandGroup}>
+          <Pressable
+            onPress={onOpenMenu}
+            accessibilityRole="button"
+            accessibilityLabel="Open sidebar"
+            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+          >
+            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+          </Pressable>
+          <Wordmark size={24} />
+        </View>
         <AddButton onPress={onCreateTask} label="New task" />
       </View>
 
@@ -134,7 +150,7 @@ export function TasksScreen({ onOpenAssistant, onCreateTask, onEditTask }: Props
           <Txt style={styles.captureHint}>NATURAL LANGUAGE · INSTANT</Txt>
         </View>
         <View style={styles.captureAction}>
-          <ArrowUpRight size={14} color={colors.white} strokeWidth={2.1} />
+          <ArrowUpRight size={14} color={colors.dark} strokeWidth={2.1} />
         </View>
       </Pressable>
 
@@ -160,7 +176,7 @@ export function TasksScreen({ onOpenAssistant, onCreateTask, onEditTask }: Props
               onPress={onCreateTask}
               style={({ pressed }) => [styles.emptyButton, pressed && styles.pressed]}
             >
-              <Plus size={14} color={colors.white} strokeWidth={2.4} />
+              <Plus size={14} color={colors.dark} strokeWidth={2.4} />
               <Txt style={styles.emptyButtonLabel}>Add a task</Txt>
             </Pressable>
           ) : null}
@@ -202,6 +218,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
+  },
+  brandGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  menuButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 7,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   intro: {
     marginTop: 27,
@@ -250,7 +281,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmentActive: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.white,
   },
   segmentLabel: {
     fontFamily: fonts.medium,
@@ -259,7 +290,7 @@ const styles = StyleSheet.create({
   },
   segmentLabelActive: {
     fontFamily: fonts.semi,
-    color: colors.white,
+    color: colors.dark,
   },
   pressed: {
     opacity: 0.62,
@@ -295,8 +326,8 @@ const styles = StyleSheet.create({
   captureAction: {
     width: 30,
     height: 30,
-    borderRadius: 7,
-    backgroundColor: colors.ink,
+    borderRadius: 8,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -339,7 +370,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 11,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -365,14 +398,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     borderRadius: 8,
-    backgroundColor: colors.lime,
+    backgroundColor: colors.white,
     height: 36,
     paddingHorizontal: 14,
   },
   emptyButtonLabel: {
     fontFamily: fonts.semi,
     fontSize: 12,
-    color: colors.white,
+    color: colors.dark,
   },
   footer: {
     marginTop: 28,

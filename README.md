@@ -2,20 +2,21 @@
 
 An AI work copilot for your phone — chat-first task capture, scheduling, and daily planning, built with Expo and React Native.
 
-Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface takes its visual cues from Groq's product language: a cool stone canvas, near-black panels, electric orange, tight grotesk typography, mono metadata, and flat borders instead of decorative shadows.
+Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, charcoal panels, white pill actions, acid-green status accents, and a small roster of colored teammates.
 
 <p align="center">
-  <img src="./docs/assistant.png" width="270" alt="Luma assistant screen" />
-  <img src="./docs/today.png" width="270" alt="Luma Today screen" />
-  <img src="./docs/calendar.png" width="270" alt="Luma Calendar screen" />
+  <img src="./docs/assistant.png" width="260" alt="Luma assistant screen" />
+  <img src="./docs/drawer.png" width="260" alt="Luma bot roster" />
+  <img src="./docs/today.png" width="260" alt="Luma Today screen" />
 </p>
 
 ## What it does
 
 - **Luma chat** — create tasks, book or move calendar blocks, complete tasks, get a daily overview, and ask what to focus on.
+- **Bot roster** — a sidebar with Luma plus Planner, Runner, and Scheduler as quick workspaces for Today, Tasks, and Calendar.
 - **Today** — live AI brief, workday metrics, next event, priorities, and a 25-minute focus mode.
 - **Tasks** — projects, priorities, due dates, times, notes, filters, and full create/edit/complete/delete flows.
-- **Calendar** — week strip, full month picker, day agenda, category rails, free-time insight, and event editing.
+- **Calendar** — week strip, full month picker, day agenda, colored category rails, free-time insight, and event editing.
 - **Settings** — profile, work hours, on-device or cloud AI, and data tools.
 - **Local-first** — every task, event, and message is persisted on-device. No account or backend is required.
 - **PWA ready** — the web build ships with a manifest, app icons, and standalone display.
@@ -24,17 +25,18 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 
 | Token | Value |
 | --- | --- |
-| Canvas | `#F4F4EF` cool stone |
-| Panels | `#FFFFFF` with `#E1E1D8` hairline borders |
-| Ink | `#161616` |
-| Accent | `#F55036` electric orange |
-| Display | Space Grotesk 600–700 |
-| UI | Inter 400–600 |
+| Canvas | `#070707` near-black |
+| Panels | `#0D0D0D` with `#232322` hairline borders |
+| Text | `#F2F2EF` primary, `#8A8A85` muted |
+| Accent | `#B8F65D` acid green |
+| Bot colors | Luma white · Planner blue · Runner orange · Scheduler purple |
+| Display & UI | Inter 400–600 |
 | Metadata | JetBrains Mono 400–500 |
+| Brand | Space Grotesk |
 
-The app opens directly into Luma chat. Assistant messages are plain text on the canvas, user messages are compact gray panels, actions appear as bordered receipts, and the composer carries the model selector. No gradients, glassmorphism, pastel category rainbow, or serif decoration.
+The app opens directly into Luma chat. Assistant messages are plain text on the canvas, user messages are white rounded panels, actions appear as bordered receipts, and the composer carries the model selector. The sidebar exposes the bot roster and workspace counts, while the bottom bar keeps Today, Tasks, Calendar, and Luma one tap away.
 
-> Visual direction is inspired by Groq. This project is not affiliated with or endorsed by Groq.
+> Visual direction is inspired by the dark, bot-roster interface of xAI's Grok Bot. This project is not affiliated with or endorsed by xAI.
 
 ## Try these
 
@@ -95,12 +97,15 @@ src/
     TasksScreen.tsx             Filters, task groups, capture entry
     CalendarScreen.tsx          Week strip, month picker, agenda, event sheet
     SettingsScreen.tsx          Profile, AI engine, work hours, data
-  components/                   Design system, sheets, rows, focus timer
+  components/
+    BotDrawer.tsx               Bot roster / workspace sidebar
+    AgentAvatar.tsx             Colored teammate avatars
+    ...                         Design system, sheets, rows, focus timer
   store/AppStore.tsx            Persistence and state transitions
   lib/assistant.ts              Local NLU + optional cloud adapter
   lib/dates.ts                  Date/time helpers
   data/seed.ts                  Demo workday data
-  theme.ts                      Groq-inspired tokens
+  theme.ts                      Dark bot-workspace tokens
 public/                         PWA shell, manifest, icons
 scripts/generate_assets.py      Reproducible icon generation
 scripts/qa.js                   Playwright smoke test and screenshots
@@ -116,6 +121,7 @@ npm run export:web
 The browser smoke test covers:
 
 - all four tabs on desktop and a 390×844 mobile viewport
+- the bot roster drawer
 - creating and completing a task through the UI
 - creating a calendar event
 - assistant actions that mutate tasks and events
@@ -137,4 +143,4 @@ Artifacts are written to `qa/`, which is gitignored.
 - No push notifications or background reminders yet.
 - No account, cloud sync, or multi-device collaboration yet.
 - Cloud AI is bring-your-own-key and calls Chat Completions directly.
-- The local parser is intentionally focused. A hosted model handles more ambiguous language.
+- Bot teammates are currently workspace shortcuts, not independent background agents.

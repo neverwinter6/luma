@@ -20,7 +20,7 @@ export function IconButton({
   style?: ViewStyle;
 }) {
   const backgroundColor =
-    variant === 'dark' ? colors.dark : variant === 'lime' ? colors.lime : colors.surface;
+    variant === 'dark' ? colors.dark : variant === 'lime' ? colors.lime : colors.surfaceAlt;
   const borderColor =
     variant === 'dark' ? colors.dark : variant === 'lime' ? colors.lime : colors.line;
   return (
@@ -54,7 +54,7 @@ export function AddButton({ onPress, label = 'Add' }: { onPress: () => void; lab
       accessibilityLabel={label}
       style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
     >
-      <Plus size={15} color={colors.white} strokeWidth={2.2} />
+      <Plus size={15} color={colors.dark} strokeWidth={2.2} />
       <Txt style={styles.addLabel}>{label}</Txt>
     </Pressable>
   );
@@ -78,11 +78,15 @@ export function PrimaryButton({
   const bg = disabled
     ? colors.surfaceStrong
     : tone === 'dark'
-      ? colors.ink
+      ? colors.white
       : tone === 'lime'
         ? colors.lime
         : colors.surfaceAlt;
-  const fg = disabled ? colors.faint : tone === 'light' ? colors.ink : colors.white;
+  const fg = disabled
+    ? colors.faint
+    : tone === 'light'
+      ? colors.ink
+      : colors.dark;
   return (
     <Pressable
       onPress={onPress}
@@ -125,13 +129,7 @@ export function Chip({
         pressed && onPress ? styles.pressed : null,
       ]}
     >
-      <Txt
-        style={[
-          styles.chipLabel,
-          selected &&
-            (tone === 'dark' ? styles.chipLabelSelected : styles.chipLabelSelectedDark),
-        ]}
-      >
+      <Txt style={[styles.chipLabel, selected && styles.chipLabelSelected]}>
         {label}
       </Txt>
     </Pressable>
@@ -174,7 +172,7 @@ export function CheckCircle({
         pressed && styles.pressed,
       ]}
     >
-      {checked ? <Check size={size * 0.6} color={colors.white} strokeWidth={2.6} /> : null}
+      {checked ? <Check size={size * 0.6} color={colors.dark} strokeWidth={2.6} /> : null}
     </Pressable>
   );
 }
@@ -222,7 +220,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: colors.lime,
+    backgroundColor: colors.white,
     borderRadius: 9,
     paddingHorizontal: 13,
     height: 36,
@@ -230,7 +228,7 @@ const styles = StyleSheet.create({
   addLabel: {
     fontFamily: fonts.semi,
     fontSize: 12.5,
-    color: colors.white,
+    color: colors.dark,
   },
   primary: {
     height: 48,
@@ -264,8 +262,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipSelected: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
   chipSelectedOrange: {
     backgroundColor: colors.lime,
@@ -276,12 +274,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.muted,
   },
-  chipLabelSelectedDark: {
-    color: colors.white,
-    fontFamily: fonts.semi,
-  },
   chipLabelSelected: {
-    color: colors.white,
+    color: colors.dark,
     fontFamily: fonts.semi,
   },
   check: {

@@ -23,6 +23,12 @@ async function main() {
   await page.waitForTimeout(2000);
   await page.screenshot({ path: path.join(OUT, '09-assistant-initial.png') });
 
+  await page.getByLabel('Open sidebar').first().click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(OUT, '25-bot-drawer.png') });
+  await page.getByLabel('Close sidebar').last().click();
+  await page.waitForTimeout(350);
+
   const tab = async (name) => {
     const roleTab = page.getByRole('tab', { name });
     if (await roleTab.count()) await roleTab.first().click();
@@ -141,6 +147,10 @@ async function main() {
   await mp.keyboard.press('Enter');
   await mp.waitForTimeout(1400);
   await mp.screenshot({ path: path.join(OUT, '24-mobile-assistant-reply.png') });
+
+  await mp.getByLabel('Open sidebar').first().click();
+  await mp.waitForTimeout(500);
+  await mp.screenshot({ path: path.join(OUT, '26-mobile-drawer.png') });
 
   fs.writeFileSync(path.join(OUT, 'errors-3.txt'), errors.join('\n'));
   fs.writeFileSync(path.join(OUT, 'overflow.json'), JSON.stringify(overflow, null, 2));

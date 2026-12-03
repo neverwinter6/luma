@@ -16,6 +16,7 @@ import {
   CalendarDays,
   Check,
   CircleCheck,
+  Menu,
   Plus,
   Settings2,
   SquarePen,
@@ -25,7 +26,6 @@ import type { AssistantAction, ChatMessage } from '../types';
 import { useAppStore } from '../store/AppStore';
 import { Txt } from '../components/Txt';
 import { Orb } from '../components/Orb';
-import { Wordmark } from '../components/Wordmark';
 import { IconButton } from '../components/Buttons';
 import { colors, fonts } from '../theme';
 import {
@@ -38,6 +38,7 @@ import {
 
 type Props = {
   onOpenSettings: () => void;
+  onOpenMenu: () => void;
 };
 
 const PROMPTS = [
@@ -51,24 +52,24 @@ const PROMPTS = [
 ];
 
 function Receipt({ action }: { action: AssistantAction }) {
-  let icon = <Check size={12} color={colors.white} strokeWidth={2.4} />;
+  let icon = <Check size={12} color={colors.dark} strokeWidth={2.4} />;
   let label = '';
   let detail = '';
 
   if (action.kind === 'create_task') {
-    icon = <CircleCheck size={12} color={colors.white} strokeWidth={2.1} />;
+    icon = <CircleCheck size={12} color={colors.dark} strokeWidth={2.1} />;
     label = 'Task added';
     detail = `${action.title}${action.dueDate ? ` · ${getRelativeDayLabel(action.dueDate).toLowerCase()}` : ''}${action.time ? ` at ${formatTime(action.time)}` : ''}`;
   } else if (action.kind === 'create_event') {
-    icon = <CalendarDays size={12} color={colors.white} strokeWidth={2.1} />;
+    icon = <CalendarDays size={12} color={colors.dark} strokeWidth={2.1} />;
     label = 'Calendar updated';
     detail = `${action.title} · ${formatEventTime(action.start, action.end)}`;
   } else if (action.kind === 'complete_task') {
-    icon = <Check size={12} color={colors.white} strokeWidth={2.5} />;
+    icon = <Check size={12} color={colors.dark} strokeWidth={2.5} />;
     label = 'Task completed';
     detail = action.title;
   } else if (action.kind === 'reschedule_task') {
-    icon = <CalendarDays size={12} color={colors.white} strokeWidth={2.1} />;
+    icon = <CalendarDays size={12} color={colors.dark} strokeWidth={2.1} />;
     label = 'Task rescheduled';
     detail = `${action.title} · ${getRelativeDayLabel(action.dueDate).toLowerCase()}`;
   }
@@ -120,7 +121,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   );
 }
 
-export function AssistantScreen({ onOpenSettings }: Props) {
+export function AssistantScreen({ onOpenSettings, onOpenMenu }: Props) {
   const { data, profile, typing, sendMessage, clearChat } = useAppStore();
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -173,10 +174,21 @@ export function AssistantScreen({ onOpenSettings }: Props) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerIdentity}>
-          <Wordmark size={24} />
-          <View style={styles.modePill}>
-            <View style={styles.modeDot} />
-            <Txt style={styles.modeText}>{modelMode}</Txt>
+          <Pressable
+            onPress={onOpenMenu}
+            accessibilityRole="button"
+            accessibilityLabel="Open sidebar"
+            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+          >
+            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+          </Pressable>
+          <Orb size={31} />
+          <View style={styles.headerText}>
+            <Txt style={styles.botName}>Luma</Txt>
+            <View style={styles.statusRow}>
+              <View style={styles.onlineDot} />
+              <Txt style={styles.statusText}>Online · {modelMode.toLowerCase()}</Txt>
+            </View>
           </View>
         </View>
         <View style={styles.headerActions}>
@@ -346,7 +358,7 @@ export function AssistantScreen({ onOpenSettings }: Props) {
             >
               <ArrowUp
                 size={17}
-                color={!input.trim() || typing ? colors.faint : colors.white}
+                color={!input.trim() || typing ? colors.faint : colors.dark}
                 strokeWidth={2.4}
               />
             </Pressable>
@@ -369,9 +381,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 10,
+    paddingHorizontal: 14,
+    paddingTop: 7,
+    paddingBottom: 9,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
@@ -380,27 +392,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 9,
   },
-  modePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    height: 22,
-    paddingHorizontal: 7,
-    borderRadius: 5,
-    backgroundColor: colors.surface,
+  menuButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 7,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 1,
   },
-  modeDot: {
+  headerText: {
+    gap: 1,
+  },
+  botName: {
+    fontFamily: fonts.semi,
+    fontSize: 14,
+    lineHeight: 18,
+    letterSpacing: -0.2,
+    color: colors.ink,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  onlineDot: {
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: colors.green,
+    backgroundColor: colors.lime,
   },
-  modeText: {
-    fontFamily: fonts.monoMedium,
+  statusText: {
+    fontFamily: fonts.mono,
     fontSize: 7.5,
-    letterSpacing: 0.55,
+    letterSpacing: 0.3,
     color: colors.muted,
   },
   headerActions: {
@@ -468,11 +495,11 @@ const styles = StyleSheet.create({
   },
   userBubble: {
     maxWidth: '84%',
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 10,
-    borderBottomRightRadius: 3,
+    borderColor: colors.white,
+    borderRadius: 12,
+    borderBottomRightRadius: 4,
     paddingHorizontal: 13,
     paddingVertical: 10,
   },
@@ -480,7 +507,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 13.5,
     lineHeight: 20,
-    color: colors.ink,
+    color: colors.dark,
   },
   receipts: {
     marginTop: 7,
@@ -722,8 +749,8 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 36,
     height: 36,
-    borderRadius: 8,
-    backgroundColor: colors.lime,
+    borderRadius: 10,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },

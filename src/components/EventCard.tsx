@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   dimmed: {
-    opacity: 0.64,
+    opacity: 0.78,
   },
   accent: {
     position: 'absolute',

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Clock3,
   MapPin,
+  Menu,
   Play,
   Settings2,
   Sparkles,
@@ -37,11 +38,18 @@ import { useNow } from '../lib/useNow';
 type Props = {
   onNavigate: (tab: TabKey) => void;
   onOpenSettings: () => void;
+  onOpenMenu: () => void;
   onEditTask: (task: Task) => void;
   onStartFocus: () => void;
 };
 
-export function TodayScreen({ onNavigate, onOpenSettings, onEditTask, onStartFocus }: Props) {
+export function TodayScreen({
+  onNavigate,
+  onOpenSettings,
+  onOpenMenu,
+  onEditTask,
+  onStartFocus,
+}: Props) {
   const { data, profile, toggleTask } = useAppStore();
   const now = useNow();
   const today = toDateKey(now);
@@ -100,7 +108,17 @@ export function TodayScreen({ onNavigate, onOpenSettings, onEditTask, onStartFoc
   return (
     <Screen contentContainerStyle={styles.content}>
       <View style={styles.topBar}>
-        <Wordmark size={24} />
+        <View style={styles.brandGroup}>
+          <Pressable
+            onPress={onOpenMenu}
+            accessibilityRole="button"
+            accessibilityLabel="Open sidebar"
+            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+          >
+            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+          </Pressable>
+          <Wordmark size={24} />
+        </View>
         <View style={styles.headerActions}>
           <Pressable
             onPress={onOpenSettings}
@@ -157,7 +175,7 @@ export function TodayScreen({ onNavigate, onOpenSettings, onEditTask, onStartFoc
             style={({ pressed }) => [styles.askButton, pressed && styles.pressed]}
           >
             <Txt style={styles.askButtonText}>Ask Luma</Txt>
-            <ArrowUpRight size={14} color={colors.white} strokeWidth={2.2} />
+            <ArrowUpRight size={14} color={colors.dark} strokeWidth={2.2} />
           </Pressable>
           <Txt style={styles.briefMeta}>{openToday.length} open loops</Txt>
         </View>
@@ -257,7 +275,7 @@ export function TodayScreen({ onNavigate, onOpenSettings, onEditTask, onStartFoc
           <Txt style={styles.focusSub}>One thing. No tabs. No noise.</Txt>
         </View>
         <View style={styles.playButton}>
-          <Play size={14} color={colors.white} fill={colors.white} strokeWidth={0} />
+          <Play size={14} color={colors.dark} fill={colors.dark} strokeWidth={0} />
         </View>
       </Pressable>
 
@@ -296,6 +314,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  brandGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  menuButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 7,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -305,7 +338,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: 'center',
@@ -315,14 +348,16 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 8,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.surfaceStrong,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: fonts.monoMedium,
     fontSize: 10.5,
-    color: colors.white,
+    color: colors.ink,
     letterSpacing: 0.4,
   },
   pressed: {
@@ -387,7 +422,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 17,
     paddingLeft: 20,
-    backgroundColor: colors.dark,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
     overflow: 'hidden',
   },
   briefAccent: {
@@ -458,15 +495,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: colors.lime,
-    borderRadius: 7,
+    backgroundColor: colors.white,
+    borderRadius: 8,
     paddingHorizontal: 12,
     height: 34,
   },
   askButtonText: {
     fontFamily: fonts.semi,
     fontSize: 12,
-    color: colors.white,
+    color: colors.dark,
   },
   briefMeta: {
     fontFamily: fonts.mono,
@@ -585,7 +622,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.ink,
+    backgroundColor: colors.surfaceStrong,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
   allDoneText: {
     flex: 1,
@@ -606,7 +645,9 @@ const styles = StyleSheet.create({
     marginTop: 22,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.dark,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
     borderRadius: 12,
     padding: 14,
     gap: 13,
@@ -646,8 +687,8 @@ const styles = StyleSheet.create({
   playButton: {
     width: 38,
     height: 38,
-    borderRadius: 8,
-    backgroundColor: colors.lime,
+    borderRadius: 10,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },

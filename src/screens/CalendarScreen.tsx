@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Menu,
 } from 'lucide-react-native';
 import { addDays, differenceInMinutes, format, isSameMonth } from 'date-fns';
 import type { CalendarEvent, Task } from '../types';
@@ -32,11 +33,12 @@ import {
 type Props = {
   onEditTask: (task: Task) => void;
   onOpenAssistant: () => void;
+  onOpenMenu: () => void;
 };
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-export function CalendarScreen({ onEditTask, onOpenAssistant }: Props) {
+export function CalendarScreen({ onEditTask, onOpenAssistant, onOpenMenu }: Props) {
   const { data, addEvent, updateEvent, deleteEvent, toggleTask, profile } = useAppStore();
   const [cursor, setCursor] = useState(() => new Date());
   const [selected, setSelected] = useState(() => new Date());
@@ -120,7 +122,17 @@ export function CalendarScreen({ onEditTask, onOpenAssistant }: Props) {
   return (
     <Screen>
       <View style={styles.topBar}>
-        <Wordmark size={24} />
+        <View style={styles.brandGroup}>
+          <Pressable
+            onPress={onOpenMenu}
+            accessibilityRole="button"
+            accessibilityLabel="Open sidebar"
+            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+          >
+            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+          </Pressable>
+          <Wordmark size={24} />
+        </View>
         <AddButton onPress={openNewEvent} label="New event" />
       </View>
 
@@ -296,7 +308,7 @@ export function CalendarScreen({ onEditTask, onOpenAssistant }: Props) {
               onPress={openNewEvent}
               style={({ pressed }) => [styles.emptyAction, pressed && styles.pressed]}
             >
-              <CalendarPlus size={15} color={colors.ink} strokeWidth={2} />
+              <CalendarPlus size={15} color={colors.dark} strokeWidth={2} />
               <Txt style={styles.emptyActionText}>Add an event</Txt>
             </Pressable>
           </View>
@@ -314,7 +326,7 @@ export function CalendarScreen({ onEditTask, onOpenAssistant }: Props) {
             <Txt style={styles.insightSub}>Want Luma to shape it around what matters?</Txt>
           </View>
           <View style={styles.insightArrow}>
-            <ArrowUpRight size={15} color={colors.ink} strokeWidth={2.1} />
+            <ArrowUpRight size={15} color={colors.dark} strokeWidth={2.1} />
           </View>
         </Pressable>
       ) : null}
@@ -448,6 +460,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  brandGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  menuButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 7,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   intro: {
     marginTop: 27,
     gap: 6,
@@ -524,7 +551,7 @@ const styles = StyleSheet.create({
     height: 26,
     paddingHorizontal: 8,
     borderRadius: 6,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -533,7 +560,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    color: colors.white,
+    color: colors.dark,
   },
   weekStrip: {
     marginTop: 14,
@@ -571,7 +598,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   dayCircleSelected: {
-    backgroundColor: colors.lime,
+    backgroundColor: colors.white,
   },
   dayCircleToday: {
     borderColor: colors.lime,
@@ -583,7 +610,7 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
   },
   dayNumberSelected: {
-    color: colors.white,
+    color: colors.dark,
     fontFamily: fonts.monoMedium,
   },
   dotRow: {
@@ -650,8 +677,8 @@ const styles = StyleSheet.create({
   dayCount: {
     minWidth: 28,
     height: 28,
-    borderRadius: 6,
-    backgroundColor: colors.ink,
+    borderRadius: 7,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 7,
@@ -660,7 +687,7 @@ const styles = StyleSheet.create({
   dayCountText: {
     fontFamily: fonts.monoMedium,
     fontSize: 10,
-    color: colors.white,
+    color: colors.dark,
   },
   agenda: {
     marginTop: 17,
@@ -748,7 +775,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.white,
     borderRadius: 8,
     paddingHorizontal: 14,
     height: 36,
@@ -756,7 +783,7 @@ const styles = StyleSheet.create({
   emptyActionText: {
     fontFamily: fonts.semi,
     fontSize: 12,
-    color: colors.white,
+    color: colors.dark,
   },
   insight: {
     marginTop: 22,
@@ -764,10 +791,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 11,
     padding: 13,
-    backgroundColor: colors.dark,
+    backgroundColor: colors.surfaceAlt,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.dark,
+    borderColor: colors.line,
   },
   insightText: {
     flex: 1,
@@ -870,7 +897,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   monthDaySelected: {
-    backgroundColor: colors.lime,
+    backgroundColor: colors.white,
   },
   monthDayToday: {
     borderColor: colors.lime,
@@ -886,8 +913,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   monthDayTextSelected: {
-    color: colors.white,
-    fontFamily: fonts.semi,
+    color: colors.dark,
+    fontFamily: fonts.monoMedium,
   },
   monthDots: {
     height: 4,
@@ -905,13 +932,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 36,
     borderRadius: 8,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthTodayText: {
     fontFamily: fonts.semi,
     fontSize: 12,
-    color: colors.white,
+    color: colors.dark,
   },
 });

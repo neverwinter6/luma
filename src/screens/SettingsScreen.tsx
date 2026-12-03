@@ -94,7 +94,7 @@ export function SettingsScreen({ onClose }: Props) {
             <View style={styles.avatar}>
               <Txt style={styles.avatarText}>{initials || 'A'}</Txt>
               <View style={styles.avatarStar}>
-                <Sparkles size={10} color={colors.ink} strokeWidth={2.2} />
+                <Sparkles size={10} color={colors.dark} strokeWidth={2.2} />
               </View>
             </View>
             <View style={styles.profileText}>
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: 'center',
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   doneButton: {
     height: 34,
     borderRadius: 8,
-    backgroundColor: colors.lime,
+    backgroundColor: colors.white,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   doneText: {
     fontFamily: fonts.semi,
     fontSize: 12,
-    color: colors.white,
+    color: colors.dark,
   },
   pressed: {
     opacity: 0.62,
@@ -388,8 +388,8 @@ const styles = StyleSheet.create({
     gap: 7,
     backgroundColor: colors.limeSoft,
     borderWidth: 1,
-    borderColor: colors.limeDeep,
-    borderRadius: radius.pill,
+    borderColor: 'rgba(184,246,93,0.35)',
+    borderRadius: 8,
     paddingHorizontal: 13,
     height: 34,
     alignSelf: 'center',
@@ -416,7 +416,9 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 12,
-    backgroundColor: colors.dark,
+    backgroundColor: colors.surfaceStrong,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -554,7 +556,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.dark,
   },
   cloudFields: {
     marginTop: 4,
