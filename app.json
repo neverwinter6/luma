@@ -10,10 +10,16 @@
     "backgroundColor": "#070707",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.luma.day"
+      "bundleIdentifier": "com.luma.day",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Luma uses your microphone to capture voice notes and instructions."
+      }
     },
     "android": {
       "package": "com.luma.day",
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#070707",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -44,7 +50,9 @@
           "resizeMode": "contain",
           "backgroundColor": "#070707"
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-sharing"
     ]
   }
 }

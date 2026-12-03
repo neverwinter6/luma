@@ -33,6 +33,7 @@ export type Profile = {
   apiBase: string;
   apiKey: string;
   model: string;
+  notificationsEnabled: boolean;
 };
 
 export type AssistantAction =
@@ -70,6 +71,7 @@ export type ChatMessage = {
   actions?: AssistantAction[];
   pending?: boolean;
   error?: boolean;
+  viaVoice?: boolean;
 };
 
 export type AppData = {

@@ -13,6 +13,7 @@ export const defaultProfile: Profile = {
   apiBase: 'https://api.openai.com/v1',
   apiKey: '',
   model: 'gpt-4.1-mini',
+  notificationsEnabled: false,
 };
 
 function buildGreeting(name: string): ChatMessage {

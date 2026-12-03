@@ -21,6 +21,24 @@ async function main() {
 
   await page.goto('http://127.0.0.1:8082', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
+
+  const login = async (target) => {
+    const email = target.getByPlaceholder('you@work.com');
+    if (!(await email.count())) return false;
+    const testEmail = process.env.LUMA_TEST_EMAIL;
+    const testPassword = process.env.LUMA_TEST_PASSWORD;
+    if (!testEmail || !testPassword) {
+      throw new Error('Auth is enabled but LUMA_TEST_EMAIL/LUMA_TEST_PASSWORD are not set.');
+    }
+    await target.screenshot({ path: path.join(OUT, '08-auth.png') });
+    await email.fill(testEmail);
+    await target.getByPlaceholder('Your password').fill(testPassword);
+    await target.getByRole('button', { name: 'Sign in' }).last().click();
+    await target.waitForTimeout(2500);
+    return true;
+  };
+
+  await login(page);
   await page.screenshot({ path: path.join(OUT, '09-assistant-initial.png') });
 
   const tab = async (name) => {
@@ -56,6 +74,20 @@ async function main() {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(OUT, '14-calendar.png') });
 
+  await page.getByText('Design review', { exact: true }).click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(OUT, '28-calendar-links.png') });
+  const downloadPromise = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
+  await page.getByRole('button', { name: 'Add to Apple Calendar' }).click();
+  const icsDownload = await downloadPromise;
+  if (!icsDownload || !icsDownload.suggestedFilename().endsWith('.ics')) {
+    errors.push('CALENDAR: Apple Calendar did not produce an .ics download.');
+  } else {
+    console.log('CALENDAR_ICS', icsDownload.suggestedFilename());
+  }
+  await page.getByLabel('Close').last().click();
+  await page.waitForTimeout(400);
+
   await page.getByRole('button', { name: 'New event' }).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(OUT, '15-event-sheet.png') });
@@ -90,6 +122,32 @@ async function main() {
   await page.getByLabel('Close focus session').click();
   await page.waitForTimeout(400);
 
+  await tab('Luma');
+  await page.evaluate(() => {
+    class FakeRecognition {
+      start() {
+        this.onstart?.();
+        setTimeout(() => {
+          const result = [{ transcript: 'Add a task to call Sam tomorrow at 10am' }];
+          result.isFinal = true;
+          this.onresult?.({ resultIndex: 0, results: [result] });
+          this.onend?.();
+        }, 200);
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {
+        this.onend?.();
+      }
+    }
+    window.SpeechRecognition = FakeRecognition;
+    window.webkitSpeechRecognition = FakeRecognition;
+  });
+  await page.getByLabel('Start voice input').click();
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: path.join(OUT, '27-voice-note.png') });
+
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(1400);
   await tab('Tasks');
@@ -122,6 +180,18 @@ async function main() {
   });
   await mp.goto('http://127.0.0.1:8082', { waitUntil: 'networkidle' });
   await mp.waitForTimeout(1800);
+  const mobileEmail = mp.getByPlaceholder('you@work.com');
+  if (await mobileEmail.count()) {
+    const testEmail = process.env.LUMA_TEST_EMAIL;
+    const testPassword = process.env.LUMA_TEST_PASSWORD;
+    if (!testEmail || !testPassword) {
+      throw new Error('Auth is enabled but LUMA_TEST_EMAIL/LUMA_TEST_PASSWORD are not set.');
+    }
+    await mobileEmail.fill(testEmail);
+    await mp.getByPlaceholder('Your password').fill(testPassword);
+    await mp.getByRole('button', { name: 'Sign in' }).last().click();
+    await mp.waitForTimeout(2300);
+  }
   const mtab = async (name) => {
     await mp.getByRole('tab', { name }).first().click();
     await mp.waitForTimeout(550);

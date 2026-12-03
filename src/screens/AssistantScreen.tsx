@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   Platform,
   Pressable,
@@ -17,9 +18,12 @@ import {
   Check,
   CircleCheck,
   Menu,
+  Mic,
   Plus,
   Settings2,
+  Square,
   SquarePen,
+  X,
 } from 'lucide-react-native';
 import { format } from 'date-fns';
 import type { AssistantAction, ChatMessage } from '../types';
@@ -35,6 +39,7 @@ import {
   isEventOnDay,
   toDateKey,
 } from '../lib/dates';
+import { useVoiceCapture } from '../lib/useVoiceCapture';
 
 type Props = {
   onOpenSettings: () => void;
@@ -96,6 +101,12 @@ function MessageBubble({ message }: { message: ChatMessage }) {
     return (
       <View style={styles.userRow}>
         <View style={styles.userBubble}>
+          {message.viaVoice ? (
+            <View style={styles.voiceBadge}>
+              <Mic size={10} color={colors.muted} strokeWidth={2.2} />
+              <Txt style={styles.voiceBadgeText}>VOICE NOTE</Txt>
+            </View>
+          ) : null}
           <Txt style={styles.userText}>{message.text}</Txt>
         </View>
       </View>
@@ -151,6 +162,20 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
     return () => clearTimeout(timer);
   }, [data.messages.length, typing]);
+
+  const handleVoiceTranscript = useCallback(
+    (text: string) => {
+      if (!text.trim()) return;
+      Keyboard.dismiss();
+      void sendMessage(text, { viaVoice: true });
+    },
+    [sendMessage],
+  );
+
+  const voice = useVoiceCapture({
+    profile,
+    onTranscript: handleVoiceTranscript,
+  });
 
   const handleSend = () => {
     const text = input.trim();
@@ -326,6 +351,52 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
           },
         ]}
       >
+        {voice.status !== 'idle' || voice.error ? (
+          <View style={[styles.voiceBanner, voice.error && styles.voiceBannerError]}>
+            <View style={styles.voiceBannerHeader}>
+              <View
+                style={[
+                  styles.voiceDot,
+                  {
+                    backgroundColor:
+                      voice.status === 'transcribing' ? colors.blue : colors.lime,
+                  },
+                ]}
+              />
+              <Txt style={styles.voiceLabel}>
+                {voice.status === 'listening'
+                  ? 'Listening'
+                  : voice.status === 'recording'
+                    ? `Recording 0:${String(voice.seconds).padStart(2, '0')}`
+                    : voice.status === 'transcribing'
+                      ? 'Transcribing voice note'
+                      : 'Voice input'}
+              </Txt>
+              <Pressable
+                onPress={voice.cancel}
+                accessibilityLabel="Close voice input"
+                style={styles.voiceClose}
+              >
+                <X size={13} color={colors.muted} strokeWidth={2} />
+              </Pressable>
+            </View>
+            {voice.error ? (
+              <Txt style={styles.voiceError}>{voice.error}</Txt>
+            ) : voice.liveTranscript ? (
+              <Txt style={styles.voiceTranscript} numberOfLines={2}>
+                {voice.liveTranscript}
+              </Txt>
+            ) : (
+              <Txt style={styles.voiceHint}>
+                {voice.status === 'recording'
+                  ? 'Tap the stop square when you are done.'
+                  : voice.status === 'transcribing'
+                    ? 'Working on it.'
+                    : 'Speak naturally. Your words will be sent as a voice note.'}
+              </Txt>
+            )}
+          </View>
+        ) : null}
         <View style={styles.composer}>
           <TextInput
             value={input}
@@ -353,22 +424,48 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
               <Txt style={styles.modelPickerText}>{modelLabel.toUpperCase()}</Txt>
               <Txt style={styles.modelPickerChevron}>⌄</Txt>
             </Pressable>
-            <Pressable
-              onPress={handleSend}
-              disabled={!input.trim() || typing}
-              style={({ pressed }) => [
-                styles.sendButton,
-                (!input.trim() || typing) && styles.sendButtonDisabled,
-                pressed && styles.pressed,
-              ]}
-              accessibilityLabel="Send message"
-            >
-              <ArrowUp
-                size={17}
-                color={!input.trim() || typing ? colors.faint : colors.dark}
-                strokeWidth={2.4}
-              />
-            </Pressable>
+            <View style={styles.composerActions}>
+              <Pressable
+                onPress={voice.toggle}
+                disabled={typing || voice.status === 'transcribing'}
+                style={({ pressed }) => [
+                  styles.micButton,
+                  (voice.status === 'listening' || voice.status === 'recording') &&
+                    styles.micButtonActive,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  voice.status === 'listening' || voice.status === 'recording'
+                    ? 'Stop voice input'
+                    : 'Start voice input'
+                }
+              >
+                {voice.status === 'transcribing' ? (
+                  <ActivityIndicator size="small" color={colors.dark} />
+                ) : voice.status === 'listening' || voice.status === 'recording' ? (
+                  <Square size={12} color={colors.dark} fill={colors.dark} strokeWidth={0} />
+                ) : (
+                  <Mic size={15} color={colors.inkSoft} strokeWidth={1.9} />
+                )}
+              </Pressable>
+              <Pressable
+                onPress={handleSend}
+                disabled={!input.trim() || typing}
+                style={({ pressed }) => [
+                  styles.sendButton,
+                  (!input.trim() || typing) && styles.sendButtonDisabled,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityLabel="Send message"
+              >
+                <ArrowUp
+                  size={17}
+                  color={!input.trim() || typing ? colors.faint : colors.dark}
+                  strokeWidth={2.4}
+                />
+              </Pressable>
+            </View>
           </View>
         </View>
         <Txt style={styles.disclaimer}>
@@ -521,6 +618,18 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 20,
     color: colors.dark,
+  },
+  voiceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 4,
+  },
+  voiceBadgeText: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 7,
+    letterSpacing: 0.75,
+    color: colors.muted,
   },
   receipts: {
     marginTop: 7,
@@ -731,6 +840,81 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
     paddingTop: 5,
+  },
+  composerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  micButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  micButtonActive: {
+    backgroundColor: colors.lime,
+    borderColor: colors.lime,
+  },
+  voiceBanner: {
+    marginBottom: 7,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceAlt,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    gap: 4,
+  },
+  voiceBannerError: {
+    borderColor: 'rgba(255,107,87,0.35)',
+    backgroundColor: colors.dangerSoft,
+  },
+  voiceBannerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  voiceDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+  },
+  voiceLabel: {
+    flex: 1,
+    fontFamily: fonts.monoMedium,
+    fontSize: 8,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: colors.inkSoft,
+  },
+  voiceClose: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  voiceTranscript: {
+    fontFamily: fonts.sans,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: colors.ink,
+  },
+  voiceHint: {
+    fontFamily: fonts.sans,
+    fontSize: 10,
+    lineHeight: 14,
+    color: colors.muted,
+  },
+  voiceError: {
+    fontFamily: fonts.sans,
+    fontSize: 10.5,
+    lineHeight: 15,
+    color: colors.danger,
   },
   modelPicker: {
     flexDirection: 'row',

@@ -7,13 +7,23 @@ import {
   View,
   type ScrollViewInstance,
 } from 'react-native';
-import { ChevronLeft, ChevronRight, Clock, MapPin, Trash2 } from 'lucide-react-native';
+import {
+  Apple,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Trash2,
+} from 'lucide-react-native';
 import { differenceInMinutes, format } from 'date-fns';
 import type { CalendarEvent, EventCategory } from '../types';
 import { BottomSheet } from './BottomSheet';
 import { PrimaryButton } from './Buttons';
 import { Txt } from './Txt';
 import { colors, fonts, radius } from '../theme';
+import { addToAppleCalendar, openGoogleCalendar } from '../lib/calendarLinks';
 import {
   addDaysKey,
   dateAtTime,
@@ -75,10 +85,12 @@ export function EventEditorSheet({
   const [location, setLocation] = useState('');
   const [category, setCategory] = useState<EventCategory>('meeting');
   const [titleFocused, setTitleFocused] = useState(false);
+  const [calendarNotice, setCalendarNotice] = useState('');
   const timeScroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     if (!visible) return;
+    setCalendarNotice('');
     if (event) {
       const start = new Date(event.start);
       const end = new Date(event.end);
@@ -314,6 +326,56 @@ export function EventEditorSheet({
         </View>
       </View>
 
+      {event ? (
+        <View style={styles.field}>
+          <Txt variant="eyebrow">Link to calendar</Txt>
+          <View style={styles.calendarLinks}>
+            <Pressable
+              onPress={async () => {
+                try {
+                  await openGoogleCalendar(event);
+                } catch {
+                  setCalendarNotice('Could not open Google Calendar.');
+                }
+              }}
+              style={({ pressed }) => [styles.calendarLink, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Open in Google Calendar"
+            >
+              <View style={styles.googleMini}>
+                <Txt style={styles.googleMiniText}>G</Txt>
+              </View>
+              <Txt style={styles.calendarLinkText}>Google Calendar</Txt>
+              <ExternalLink size={13} color={colors.muted} strokeWidth={1.8} />
+            </Pressable>
+            <Pressable
+              onPress={async () => {
+                try {
+                  await addToAppleCalendar(event);
+                  setCalendarNotice('Apple Calendar file ready.');
+                } catch {
+                  setCalendarNotice('Could not create the Apple Calendar file.');
+                }
+              }}
+              style={({ pressed }) => [styles.calendarLink, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Add to Apple Calendar"
+            >
+              <Apple size={17} color={colors.ink} strokeWidth={1.8} />
+              <Txt style={styles.calendarLinkText}>Apple Calendar</Txt>
+              <CalendarDays size={13} color={colors.muted} strokeWidth={1.8} />
+            </Pressable>
+          </View>
+          {calendarNotice ? (
+            <Txt style={styles.calendarNotice}>{calendarNotice}</Txt>
+          ) : (
+            <Txt style={styles.calendarNotice}>
+              Apple Calendar downloads an .ics file you can open on any device.
+            </Txt>
+          )}
+        </View>
+      ) : null}
+
     </BottomSheet>
   );
 }
@@ -516,6 +578,48 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.ink,
     height: '100%',
+  },
+  calendarLinks: {
+    flexDirection: 'row',
+    gap: 7,
+  },
+  calendarLink: {
+    flex: 1,
+    minHeight: 42,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceAlt,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  googleMini: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: '#4285F4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  googleMiniText: {
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    color: '#4285F4',
+  },
+  calendarLinkText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 10.5,
+    color: colors.inkSoft,
+  },
+  calendarNotice: {
+    fontFamily: fonts.sans,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.faint,
   },
   actions: {
     marginTop: 4,

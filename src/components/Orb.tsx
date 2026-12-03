@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Luma's bot mark: a glossy white keycap with a friendly black face.
+ * Luma's brand mark: a glossy keycap with an angular L and an orbital lime dot.
  */
 export function Orb({ size = 36, glow = false }: Props) {
   return (
@@ -46,7 +46,7 @@ export function Orb({ size = 36, glow = false }: Props) {
         />
       ) : null}
       <LinearGradient
-        colors={['#FFFFFF', '#F7F7F2', '#E7E7DF']}
+        colors={['#FFFFFF', '#F6F6F1', '#E4E4DC']}
         start={{ x: 0.15, y: 0 }}
         end={{ x: 0.85, y: 1 }}
         style={[
@@ -70,16 +70,17 @@ export function Orb({ size = 36, glow = false }: Props) {
             },
           ]}
         />
-        <Svg width={size * 0.68} height={size * 0.68} viewBox="0 0 24 24">
-          <Circle cx="8.2" cy="9.1" r="1.5" fill={colors.dark} />
-          <Circle cx="15.8" cy="9.1" r="1.5" fill={colors.dark} />
+        <Svg width={size * 0.7} height={size * 0.7} viewBox="0 0 24 24">
           <Path
-            d="M7.4 14.3c1.2 2.2 2.7 3.3 4.6 3.3s3.4-1.1 4.6-3.3"
+            d="M8.4 5.9v10.3c0 1.15.93 2.08 2.08 2.08h6.1"
             stroke={colors.dark}
-            strokeWidth={1.7}
+            strokeWidth={2.35}
             strokeLinecap="round"
+            strokeLinejoin="round"
             fill="none"
           />
+          <Circle cx="18.15" cy="7.25" r="1.9" fill={colors.lime} />
+          <Circle cx="17.55" cy="6.65" r="0.55" fill="rgba(255,255,255,0.75)" />
         </Svg>
       </LinearGradient>
     </View>
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
   halo: {
     position: 'absolute',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(184, 246, 93, 0.34)',
   },
   tile: {
     alignItems: 'center',

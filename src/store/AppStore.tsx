@@ -55,7 +55,7 @@ type AppStoreValue = {
   addEvent: (input: NewEventInput) => CalendarEvent;
   updateEvent: (id: string, patch: Partial<CalendarEvent>) => void;
   deleteEvent: (id: string) => void;
-  sendMessage: (text: string) => Promise<void>;
+  sendMessage: (text: string, options?: { viaVoice?: boolean }) => Promise<void>;
   clearChat: () => void;
   clearCompleted: () => void;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -118,9 +118,20 @@ function executeAction(
   }
 }
 
-export function AppStoreProvider({ children }: { children: React.ReactNode }) {
-  const [data, setData] = useState<AppData>(() => createSeedData(defaultProfile.name));
-  const [profile, setProfile] = useState<Profile>(defaultProfile);
+export function AppStoreProvider({
+  children,
+  userId = 'local',
+  initialName,
+}: {
+  children: React.ReactNode;
+  userId?: string;
+  initialName?: string;
+}) {
+  const dataKey = `${DATA_KEY}:${userId}`;
+  const profileKey = `${PROFILE_KEY}:${userId}`;
+  const seedName = initialName?.trim() || defaultProfile.name;
+  const [data, setData] = useState<AppData>(() => createSeedData(seedName));
+  const [profile, setProfile] = useState<Profile>({ ...defaultProfile, name: seedName });
   const [hydrated, setHydrated] = useState(false);
   const [typing, setTyping] = useState(false);
   const dataRef = useRef(data);
@@ -135,16 +146,16 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     async function hydrate() {
       try {
         const [storedData, storedProfile] = await Promise.all([
-          AsyncStorage.getItem(DATA_KEY),
-          AsyncStorage.getItem(PROFILE_KEY),
+          AsyncStorage.getItem(dataKey),
+          AsyncStorage.getItem(profileKey),
         ]);
         if (!mounted) return;
-        let nextProfile = defaultProfile;
+        let nextProfile = { ...defaultProfile, name: seedName };
         if (storedProfile) {
           try {
             nextProfile = { ...defaultProfile, ...(JSON.parse(storedProfile) as Partial<Profile>) };
           } catch {
-            nextProfile = defaultProfile;
+            nextProfile = { ...defaultProfile, name: seedName };
           }
         }
         let nextData: AppData;
@@ -152,8 +163,12 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
           try {
             const parsed = JSON.parse(storedData) as Partial<AppData>;
             nextData = {
-              tasks: Array.isArray(parsed.tasks) ? parsed.tasks : createSeedData().tasks,
-              events: Array.isArray(parsed.events) ? parsed.events : createSeedData().events,
+              tasks: Array.isArray(parsed.tasks)
+                ? parsed.tasks
+                : createSeedData(nextProfile.name).tasks,
+              events: Array.isArray(parsed.events)
+                ? parsed.events
+                : createSeedData(nextProfile.name).events,
               messages:
                 Array.isArray(parsed.messages) && parsed.messages.length
                   ? parsed.messages
@@ -182,15 +197,15 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     const persist = async () => {
       try {
         await AsyncStorage.multiSet([
-          [DATA_KEY, JSON.stringify(data)],
-          [PROFILE_KEY, JSON.stringify(profile)],
+          [dataKey, JSON.stringify(data)],
+          [profileKey, JSON.stringify(profile)],
         ]);
       } catch {
         // Persistence is best-effort; the app remains usable in memory.
       }
     };
     persist();
-  }, [data, profile, hydrated]);
+  }, [data, profile, hydrated, dataKey, profileKey]);
 
   const addTask = useCallback((input: NewTaskInput) => {
     const task: Task = {
@@ -266,7 +281,10 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const sendMessage = useCallback(async (text: string) => {
+  const sendMessage = useCallback(async (
+    text: string,
+    options?: { viaVoice?: boolean },
+  ) => {
     const trimmed = text.trim();
     if (!trimmed || typingRef.current) return;
     typingRef.current = true;
@@ -277,6 +295,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       role: 'user',
       text: trimmed,
       createdAt: new Date().toISOString(),
+      viaVoice: options?.viaVoice,
     };
     setData((previous) => ({
       ...previous,

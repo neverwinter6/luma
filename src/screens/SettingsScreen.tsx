@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
+  Bell,
+  BellRing,
   Check,
   ChevronRight,
   Cloud,
@@ -16,14 +20,23 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  LogOut,
   RotateCcw,
   Sparkles,
   Trash2,
+  UserRound,
 } from 'lucide-react-native';
 import { useAppStore } from '../store/AppStore';
+import { useAuth } from '../auth/AuthProvider';
 import { Txt } from '../components/Txt';
 import { Orb } from '../components/Orb';
 import { colors, fonts, radius } from '../theme';
+import {
+  cancelReminders,
+  requestNotificationPermission,
+  sendTestNotification,
+  syncReminders,
+} from '../lib/notifications';
 
 type Props = {
   onClose: () => void;
@@ -31,9 +44,12 @@ type Props = {
 
 export function SettingsScreen({ onClose }: Props) {
   const { profile, updateProfile, clearCompleted, resetDemo, data } = useAppStore();
+  const { user, configured, signOut } = useAuth();
   const insets = useSafeAreaInsets();
   const [showKey, setShowKey] = useState(false);
   const [notice, setNotice] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
+  const [notifBusy, setNotifBusy] = useState(false);
 
   const initials = profile.name
     .trim()
@@ -125,6 +141,55 @@ export function SettingsScreen({ onClose }: Props) {
               maxLength={50}
             />
           </View>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Txt variant="eyebrow">Account</Txt>
+          <Txt style={styles.sectionHint}>{configured ? 'Synced identity' : 'Local mode'}</Txt>
+        </View>
+        <View style={styles.card}>
+          <View style={styles.accountRow}>
+            <View style={styles.accountIcon}>
+              <UserRound size={15} color={colors.lime} strokeWidth={1.9} />
+            </View>
+            <View style={styles.accountText}>
+              <Txt style={styles.accountName}>{user?.name || profile.name}</Txt>
+              <Txt style={styles.accountEmail}>
+                {user?.email || 'No account connected'}
+              </Txt>
+            </View>
+          </View>
+          {configured ? (
+            <>
+              <View style={styles.divider} />
+              <Pressable
+                onPress={async () => {
+                  if (signingOut) return;
+                  setSigningOut(true);
+                  try {
+                    await signOut();
+                  } finally {
+                    setSigningOut(false);
+                  }
+                }}
+                style={({ pressed }) => [styles.actionRow, pressed && styles.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Sign out"
+              >
+                <View style={[styles.actionIcon, { backgroundColor: colors.dangerSoft }]}>
+                  <LogOut size={16} color={colors.danger} strokeWidth={1.8} />
+                </View>
+                <View style={styles.actionText}>
+                  <Txt style={styles.actionTitle}>
+                    {signingOut ? 'Signing out…' : 'Sign out'}
+                  </Txt>
+                  <Txt style={styles.actionSub}>
+                    Your workspace stays saved on this device.
+                  </Txt>
+                </View>
+              </Pressable>
+            </>
+          ) : null}
         </View>
 
         <View style={styles.sectionHeader}>
@@ -273,6 +338,84 @@ export function SettingsScreen({ onClose }: Props) {
               />
             </View>
           </View>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Txt variant="eyebrow">Reminders</Txt>
+          <Txt style={styles.sectionHint}>Local notifications</Txt>
+        </View>
+        <View style={styles.card}>
+          <View style={styles.switchRow}>
+            <View style={[styles.actionIcon, { backgroundColor: colors.limeSoft }]}>
+              <Bell size={16} color={colors.lime} strokeWidth={1.9} />
+            </View>
+            <View style={styles.actionText}>
+              <Txt style={styles.actionTitle}>Task & event reminders</Txt>
+              <Txt style={styles.actionSub}>
+                10 minutes before, on this device.
+              </Txt>
+            </View>
+            <Switch
+              value={profile.notificationsEnabled}
+              disabled={notifBusy}
+              onValueChange={async (enabled) => {
+                setNotifBusy(true);
+                try {
+                  if (enabled) {
+                    const granted = await requestNotificationPermission();
+                    if (!granted) {
+                      flash('Notification permission was not granted.');
+                      return;
+                    }
+                    updateProfile({ notificationsEnabled: true });
+                    const count = await syncReminders(data.tasks, data.events, true);
+                    flash(
+                      count
+                        ? `${count} reminder${count === 1 ? '' : 's'} scheduled.`
+                        : 'Reminders are on. Nothing upcoming.',
+                    );
+                  } else {
+                    updateProfile({ notificationsEnabled: false });
+                    await cancelReminders();
+                    flash('Reminders turned off.');
+                  }
+                } finally {
+                  setNotifBusy(false);
+                }
+              }}
+              trackColor={{ false: colors.surfaceStrong, true: colors.limeSoft }}
+              thumbColor={profile.notificationsEnabled ? colors.lime : colors.faint}
+              ios_backgroundColor={colors.surfaceStrong}
+            />
+          </View>
+          <View style={styles.divider} />
+          <Pressable
+            onPress={async () => {
+              const granted = await requestNotificationPermission();
+              if (!granted) {
+                flash('Notification permission was not granted.');
+                return;
+              }
+              const sent = await sendTestNotification();
+              flash(sent ? 'Test notification sent.' : 'Notifications are unavailable here.');
+            }}
+            style={({ pressed }) => [styles.actionRow, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Send a test notification"
+          >
+            <View style={[styles.actionIcon, { backgroundColor: colors.surfaceStrong }]}>
+              <BellRing size={16} color={colors.inkSoft} strokeWidth={1.8} />
+            </View>
+            <View style={styles.actionText}>
+              <Txt style={styles.actionTitle}>Send test notification</Txt>
+              <Txt style={styles.actionSub}>
+                {Platform.OS === 'web'
+                  ? 'Browser reminders work while Luma is open or installed.'
+                  : 'Delivered by the system notification center.'}
+              </Txt>
+            </View>
+            <ChevronRight size={16} color={colors.faint} strokeWidth={1.8} />
+          </Pressable>
         </View>
 
         <View style={styles.sectionHeader}>
@@ -448,6 +591,39 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: colors.line,
     marginVertical: 14,
+  },
+  accountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+  accountIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: colors.limeSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accountText: {
+    flex: 1,
+    gap: 1,
+  },
+  accountName: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  accountEmail: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    color: colors.muted,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    paddingVertical: 7,
   },
   profileField: {
     gap: 4,

@@ -2,7 +2,9 @@
 
 A desktop-first AI work copilot for tasks and calendar, built with Expo and React Native.
 
-Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, a persistent **Chats** sidebar, mac-style window chrome, glossy 3D bot avatars, white pill actions, and restrained acid-green status accents.
+Luma pairs a conversational assistant with a real task list and calendar. It understands natural language and voice, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, a persistent **Chats** sidebar, mac-style window chrome, glossy 3D bot avatars, white pill actions, and restrained acid-green status accents.
+
+**Production:** [luma-seven-xi.vercel.app](https://luma-seven-xi.vercel.app)
 
 <p align="center">
   <img src="./docs/assistant.png" alt="Luma desktop workspace" />
@@ -16,6 +18,10 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 ## What it does
 
 - **Luma chat** — create tasks, book or move calendar blocks, complete tasks, get a daily overview, and ask what to focus on.
+- **Voice notes & instructions** — speak a request in the browser with Web Speech or record on native and transcribe through your cloud AI. Voice messages are marked in the transcript.
+- **Accounts** — email/password and Google sign-in through Neon Auth, with per-user local workspaces. Google uses Neon’s shared OAuth app for now.
+- **Reminders** — local native notifications or installed-PWA notifications 10 minutes before tasks and events.
+- **Calendar links** — send any Luma event to Google Calendar or download an Apple Calendar `.ics` file.
 - **Persistent bot roster** — desktop gets a permanent Chats sidebar with Luma plus Planner, Runner, and Scheduler; mobile gets the same roster in a slide-in drawer. Each bot is a glossy 3D avatar with its own color and expression.
 - **Today** — live AI brief, workday metrics, next event, priorities, and a 25-minute focus mode.
 - **Tasks** — projects, priorities, due dates, times, notes, filters, and full create/edit/complete/delete flows.
@@ -83,6 +89,24 @@ npx serve dist
 
 Serve over HTTPS (or localhost) to install it as an app.
 
+To enable accounts locally, copy `.env.example` to `.env.local` and fill in the Neon Auth URL. Leave `EXPO_PUBLIC_AUTH_ENABLED` unset to run in guest mode.
+
+## Accounts, voice, and reminders
+
+Authentication is enabled when `EXPO_PUBLIC_AUTH_ENABLED=true` and a Neon Auth URL is present. Without those variables, Luma runs in **local guest mode** with the full workspace available. The Vercel deployment currently runs in guest mode because the Neon Auth project needs its Vercel domain added as a trusted origin. The code and UI for email + Google are already in place; see `.env.example`.
+
+<p align="center">
+  <img src="./docs/auth.png" width="420" alt="Luma sign-in" />
+</p>
+
+In the browser, tap the mic and speak. Chrome/Safari use the Web Speech API. On native, Luma records audio and can transcribe it through an OpenAI-compatible `/audio/transcriptions` endpoint when a cloud key is configured.
+
+<p align="center">
+  <img src="./docs/voice.png" width="620" alt="Luma voice note creating a task" />
+</p>
+
+Reminders live under **Settings → Reminders**. Native uses local notifications; the PWA uses a service worker while the app is open or installed. Calendar links appear when you open an existing event: Google Calendar opens a prefilled event, Apple Calendar downloads an `.ics` file.
+
 ## AI modes
 
 ### Luma Local (default)
@@ -149,8 +173,15 @@ Artifacts are written to `qa/`, which is gitignored.
 
 ## Known limits / next up
 
-- The calendar is in-app; device calendar sync is the next integration.
-- No push notifications or background reminders yet.
-- No account, cloud sync, or multi-device collaboration yet.
-- Cloud AI is bring-your-own-key and calls Chat Completions directly.
+- Production auth is paused in guest mode until the Neon Auth trusted-domain configuration is completed.
+- Task/event data is scoped by account locally but has not been synced to Postgres yet.
+- Browser reminders work while Luma is open or installed; there is no server push worker yet.
+- Google Calendar opens in a new tab; Apple Calendar downloads an `.ics` file.
+- Native voice transcription requires a cloud transcription key; browser voice works locally.
 - Bot teammates are currently workspace shortcuts, not independent background agents.
+
+## Production
+
+The app is deployed on Vercel at **https://luma-seven-xi.vercel.app**. The Vite-style Expo export is served from `dist/` with a service worker and SPA fallback.
+
+To enable hosted auth on a future deployment, add the Vercel origin as a trusted domain in Neon Auth, set `EXPO_PUBLIC_AUTH_ENABLED=true` and `EXPO_PUBLIC_NEON_AUTH_URL`, then redeploy.

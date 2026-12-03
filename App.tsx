@@ -1,5 +1,11 @@
-import React, { useState } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
@@ -27,6 +33,9 @@ import { TasksScreen } from './src/screens/TasksScreen';
 import { CalendarScreen } from './src/screens/CalendarScreen';
 import { AssistantScreen } from './src/screens/AssistantScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { AuthScreen } from './src/screens/AuthScreen';
+import { AuthProvider, useAuth } from './src/auth/AuthProvider';
+import { Orb } from './src/components/Orb';
 import { TabBar, type TabKey } from './src/components/TabBar';
 import { BotDrawer } from './src/components/BotDrawer';
 import { DesktopSidebar } from './src/components/DesktopSidebar';
@@ -35,6 +44,7 @@ import { TaskEditorSheet } from './src/components/TaskEditorSheet';
 import { FocusModal } from './src/components/FocusModal';
 import { colors, shadow } from './src/theme';
 import { toDateKey } from './src/lib/dates';
+import { syncReminders } from './src/lib/notifications';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -57,16 +67,44 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <AppStoreProvider>
-        <Root />
-      </AppStoreProvider>
+      <AuthProvider>
+        <AppGate />
+      </AuthProvider>
     </SafeAreaProvider>
+  );
+}
+
+function AppGate() {
+  const auth = useAuth();
+
+  if (!auth.ready) {
+    return (
+      <View style={styles.authLoading}>
+        <Orb size={50} glow />
+        <ActivityIndicator color={colors.lime} style={styles.authSpinner} />
+      </View>
+    );
+  }
+
+  if (auth.configured && !auth.user) {
+    return <AuthScreen />;
+  }
+
+  const userId = auth.user?.id ?? 'local';
+  return (
+    <AppStoreProvider
+      key={userId}
+      userId={userId}
+      initialName={auth.user?.name}
+    >
+      <Root />
+    </AppStoreProvider>
   );
 }
 
 function Root() {
   const { width, height } = useWindowDimensions();
-  const { addTask, updateTask, deleteTask, clearChat } = useAppStore();
+  const { addTask, updateTask, deleteTask, clearChat, data, profile } = useAppStore();
   const [tab, setTab] = useState<TabKey>('assistant');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -74,6 +112,11 @@ function Root() {
   const [taskSheetOpen, setTaskSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [taskInitialDate, setTaskInitialDate] = useState<string>(() => toDateKey(new Date()));
+
+  useEffect(() => {
+    if (!profile.notificationsEnabled) return;
+    syncReminders(data.tasks, data.events, true).catch(() => undefined);
+  }, [data.tasks, data.events, profile.notificationsEnabled]);
 
   const isDesktop = Platform.OS === 'web' && width >= 1000;
   const isFramed = Platform.OS === 'web' && width >= 680;
@@ -240,6 +283,16 @@ const styles = StyleSheet.create({
   loading: {
     flex: 1,
     backgroundColor: '#070707',
+  },
+  authLoading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+    backgroundColor: '#070707',
+  },
+  authSpinner: {
+    opacity: 0.65,
   },
   outer: {
     flex: 1,
