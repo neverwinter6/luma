@@ -23,7 +23,7 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 
 type Props = {
   onOpenAssistant: () => void;
-  onOpenMenu: () => void;
+  onOpenMenu?: () => void;
   onCreateTask: () => void;
   onEditTask: (task: Task) => void;
 };
@@ -94,14 +94,16 @@ export function TasksScreen({
     <Screen>
       <View style={styles.topBar}>
         <View style={styles.brandGroup}>
-          <Pressable
-            onPress={onOpenMenu}
-            accessibilityRole="button"
-            accessibilityLabel="Open sidebar"
-            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
-          >
-            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
-          </Pressable>
+          {onOpenMenu ? (
+            <Pressable
+              onPress={onOpenMenu}
+              accessibilityRole="button"
+              accessibilityLabel="Open sidebar"
+              style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+            >
+              <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+            </Pressable>
+          ) : null}
           <Wordmark size={24} />
         </View>
         <AddButton onPress={onCreateTask} label="New task" />

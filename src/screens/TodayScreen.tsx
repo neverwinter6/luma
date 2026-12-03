@@ -38,7 +38,7 @@ import { useNow } from '../lib/useNow';
 type Props = {
   onNavigate: (tab: TabKey) => void;
   onOpenSettings: () => void;
-  onOpenMenu: () => void;
+  onOpenMenu?: () => void;
   onEditTask: (task: Task) => void;
   onStartFocus: () => void;
 };
@@ -109,14 +109,16 @@ export function TodayScreen({
     <Screen contentContainerStyle={styles.content}>
       <View style={styles.topBar}>
         <View style={styles.brandGroup}>
-          <Pressable
-            onPress={onOpenMenu}
-            accessibilityRole="button"
-            accessibilityLabel="Open sidebar"
-            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
-          >
-            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
-          </Pressable>
+          {onOpenMenu ? (
+            <Pressable
+              onPress={onOpenMenu}
+              accessibilityRole="button"
+              accessibilityLabel="Open sidebar"
+              style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+            >
+              <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+            </Pressable>
+          ) : null}
           <Wordmark size={24} />
         </View>
         <View style={styles.headerActions}>

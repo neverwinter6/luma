@@ -23,16 +23,15 @@ async function main() {
   await page.waitForTimeout(2000);
   await page.screenshot({ path: path.join(OUT, '09-assistant-initial.png') });
 
-  await page.getByLabel('Open sidebar').first().click();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: path.join(OUT, '25-bot-drawer.png') });
-  await page.getByLabel('Close sidebar').last().click();
-  await page.waitForTimeout(350);
-
   const tab = async (name) => {
     const roleTab = page.getByRole('tab', { name });
-    if (await roleTab.count()) await roleTab.first().click();
-    else await page.getByText(name, { exact: true }).last().click();
+    if (await roleTab.count()) {
+      await roleTab.first().click();
+    } else {
+      const sidebarLink = page.getByLabel(`Open ${name}`);
+      if (await sidebarLink.count()) await sidebarLink.first().click();
+      else await page.getByText(name, { exact: true }).last().click();
+    }
     await page.waitForTimeout(550);
   };
 
@@ -93,8 +92,7 @@ async function main() {
 
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(1400);
-  await page.getByRole('tab', { name: 'Tasks' }).first().click();
-  await page.waitForTimeout(500);
+  await tab('Tasks');
   const persistedText = await page.locator('body').innerText();
   if (!persistedText.includes('Test QA task')) {
     errors.push('PERSISTENCE: Test QA task was not present after reload.');

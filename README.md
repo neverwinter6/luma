@@ -1,19 +1,22 @@
 # Luma
 
-An AI work copilot for your phone — chat-first task capture, scheduling, and daily planning, built with Expo and React Native.
+A desktop-first AI work copilot for tasks and calendar, built with Expo and React Native.
 
-Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, charcoal panels, white pill actions, acid-green status accents, and a small roster of colored teammates.
+Luma pairs a conversational assistant with a real task list and calendar. It understands natural language, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, a persistent **Chats** sidebar, mac-style window chrome, smiley bot avatars, white pill actions, and restrained acid-green status accents.
 
 <p align="center">
-  <img src="./docs/assistant.png" width="260" alt="Luma assistant screen" />
-  <img src="./docs/drawer.png" width="260" alt="Luma bot roster" />
-  <img src="./docs/today.png" width="260" alt="Luma Today screen" />
+  <img src="./docs/assistant.png" alt="Luma desktop workspace" />
+</p>
+
+<p align="center">
+  <img src="./docs/mobile-assistant.png" width="300" alt="Luma mobile chat" />
+  <img src="./docs/drawer.png" width="300" alt="Luma mobile roster" />
 </p>
 
 ## What it does
 
 - **Luma chat** — create tasks, book or move calendar blocks, complete tasks, get a daily overview, and ask what to focus on.
-- **Bot roster** — a sidebar with Luma plus Planner, Runner, and Scheduler as quick workspaces for Today, Tasks, and Calendar.
+- **Persistent bot roster** — desktop gets a permanent Chats sidebar with Luma plus Planner, Runner, and Scheduler; mobile gets the same roster in a slide-in drawer.
 - **Today** — live AI brief, workday metrics, next event, priorities, and a 25-minute focus mode.
 - **Tasks** — projects, priorities, due dates, times, notes, filters, and full create/edit/complete/delete flows.
 - **Calendar** — week strip, full month picker, day agenda, colored category rails, free-time insight, and event editing.
@@ -34,7 +37,9 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 | Metadata | JetBrains Mono 400–500 |
 | Brand | Space Grotesk |
 
-The app opens directly into Luma chat. Assistant messages are plain text on the canvas, user messages are white rounded panels, actions appear as bordered receipts, and the composer carries the model selector. The sidebar exposes the bot roster and workspace counts, while the bottom bar keeps Today, Tasks, Calendar, and Luma one tap away.
+On desktop the app renders as a 1180px window with traffic-light chrome, a 264px **Chats** sidebar, and a centered conversation column. On narrow screens the sidebar becomes a slide-in roster and the bottom bar keeps Today, Tasks, Calendar, and Luma one tap away.
+
+Assistant messages are plain text on the canvas, user messages are white rounded panels, actions appear as bordered receipts, and the composer carries the model selector. Bot avatars share a simple face system, mirroring the colorful agent roster of the reference.
 
 > Visual direction is inspired by the dark, bot-roster interface of xAI's Grok Bot. This project is not affiliated with or endorsed by xAI.
 
@@ -98,8 +103,9 @@ src/
     CalendarScreen.tsx          Week strip, month picker, agenda, event sheet
     SettingsScreen.tsx          Profile, AI engine, work hours, data
   components/
-    BotDrawer.tsx               Bot roster / workspace sidebar
-    AgentAvatar.tsx             Colored teammate avatars
+    DesktopSidebar.tsx          Persistent Chats sidebar
+    BotDrawer.tsx               Mobile roster drawer
+    AgentAvatar.tsx             Colored smiley teammate avatars
     ...                         Design system, sheets, rows, focus timer
   store/AppStore.tsx            Persistence and state transitions
   lib/assistant.ts              Local NLU + optional cloud adapter
@@ -120,8 +126,8 @@ npm run export:web
 
 The browser smoke test covers:
 
-- all four tabs on desktop and a 390×844 mobile viewport
-- the bot roster drawer
+- the persistent desktop shell and a 390×844 mobile viewport
+- the mobile bot roster drawer
 - creating and completing a task through the UI
 - creating a calendar event
 - assistant actions that mutate tasks and events

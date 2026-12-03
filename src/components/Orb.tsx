@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../theme';
 
 type Props = {
@@ -10,9 +10,9 @@ type Props = {
 };
 
 /**
- * Luma's bot mark: a white rounded keycap with a black four-point spark.
+ * Luma's bot mark: a white keycap with a black face.
  */
-export function Orb({ size = 36, glow = false, sparkleColor = colors.dark }: Props) {
+export function Orb({ size = 36, glow = false }: Props) {
   return (
     <View style={[styles.wrap, { width: size, height: size }]}>
       {glow ? (
@@ -35,14 +35,19 @@ export function Orb({ size = 36, glow = false, sparkleColor = colors.dark }: Pro
           {
             width: size,
             height: size,
-            borderRadius: size * 0.27,
+            borderRadius: size * 0.28,
           },
         ]}
       >
-        <Svg width={size * 0.58} height={size * 0.58} viewBox="0 0 24 24">
+        <Svg width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24">
+          <Circle cx="8.2" cy="9.1" r="1.45" fill={colors.dark} />
+          <Circle cx="15.8" cy="9.1" r="1.45" fill={colors.dark} />
           <Path
-            d="M12 1.5 16.4 7.6 22.5 12 16.4 16.4 12 22.5 7.6 16.4 1.5 12 7.6 7.6Z"
-            fill={sparkleColor}
+            d="M7.4 14.3c1.2 2.2 2.7 3.3 4.6 3.3s3.4-1.1 4.6-3.3"
+            stroke={colors.dark}
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            fill="none"
           />
         </Svg>
       </View>

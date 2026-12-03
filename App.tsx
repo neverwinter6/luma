@@ -29,6 +29,8 @@ import { AssistantScreen } from './src/screens/AssistantScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { TabBar, type TabKey } from './src/components/TabBar';
 import { BotDrawer } from './src/components/BotDrawer';
+import { DesktopSidebar } from './src/components/DesktopSidebar';
+import { Txt } from './src/components/Txt';
 import { TaskEditorSheet } from './src/components/TaskEditorSheet';
 import { FocusModal } from './src/components/FocusModal';
 import { colors, shadow } from './src/theme';
@@ -73,8 +75,11 @@ function Root() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [taskInitialDate, setTaskInitialDate] = useState<string>(() => toDateKey(new Date()));
 
+  const isDesktop = Platform.OS === 'web' && width >= 1000;
   const isFramed = Platform.OS === 'web' && width >= 680;
   const framedHeight = Math.min(Math.max(height - 56, 620), 920);
+  const desktopWidth = Math.min(width - 72, 1180);
+  const desktopHeight = Math.max(540, Math.min(height - 64, 820));
 
   const openNewTask = () => {
     setEditingTask(null);
@@ -92,74 +97,116 @@ function Root() {
     setTimeout(() => setEditingTask(null), 220);
   };
 
+  const screens = (desktop: boolean) => (
+    <>
+      {tab === 'today' ? (
+        <TodayScreen
+          onNavigate={setTab}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenMenu={desktop ? undefined : () => setDrawerOpen(true)}
+          onEditTask={openEditTask}
+          onStartFocus={() => setFocusOpen(true)}
+        />
+      ) : null}
+      {tab === 'tasks' ? (
+        <TasksScreen
+          onOpenAssistant={() => setTab('assistant')}
+          onOpenMenu={desktop ? undefined : () => setDrawerOpen(true)}
+          onCreateTask={openNewTask}
+          onEditTask={openEditTask}
+        />
+      ) : null}
+      {tab === 'calendar' ? (
+        <CalendarScreen
+          onEditTask={openEditTask}
+          onOpenAssistant={() => setTab('assistant')}
+          onOpenMenu={desktop ? undefined : () => setDrawerOpen(true)}
+        />
+      ) : null}
+      {tab === 'assistant' ? (
+        <AssistantScreen
+          desktop={desktop}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenMenu={desktop ? undefined : () => setDrawerOpen(true)}
+        />
+      ) : null}
+    </>
+  );
+
   return (
     <View style={[styles.outer, isFramed && styles.outerFramed]}>
       <View
         style={[
           styles.app,
-          isFramed
+          isDesktop
             ? {
-                width: 432,
-                height: framedHeight,
-                borderRadius: 24,
+                width: desktopWidth,
+                height: desktopHeight,
+                borderRadius: 16,
                 borderWidth: 1,
-                borderColor: '#1F1F1F',
+                borderColor: '#202020',
                 ...shadow,
               }
-            : styles.appNative,
+            : isFramed
+              ? {
+                  width: 432,
+                  height: framedHeight,
+                  borderRadius: 24,
+                  borderWidth: 1,
+                  borderColor: '#1F1F1F',
+                  ...shadow,
+                }
+              : styles.appNative,
         ]}
       >
         <StatusBar style="light" />
-        {tab === 'today' ? (
-          <TodayScreen
-            onNavigate={setTab}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenMenu={() => setDrawerOpen(true)}
-            onEditTask={openEditTask}
-            onStartFocus={() => setFocusOpen(true)}
-          />
-        ) : null}
-        {tab === 'tasks' ? (
-          <TasksScreen
-            onOpenAssistant={() => setTab('assistant')}
-            onOpenMenu={() => setDrawerOpen(true)}
-            onCreateTask={openNewTask}
-            onEditTask={openEditTask}
-          />
-        ) : null}
-        {tab === 'calendar' ? (
-          <CalendarScreen
-            onEditTask={openEditTask}
-            onOpenAssistant={() => setTab('assistant')}
-            onOpenMenu={() => setDrawerOpen(true)}
-          />
-        ) : null}
-        {tab === 'assistant' ? (
-          <AssistantScreen
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenMenu={() => setDrawerOpen(true)}
-          />
-        ) : null}
 
-        <TabBar active={tab} onChange={setTab} />
+        {isDesktop ? (
+          <>
+            <View style={styles.windowChrome}>
+              <View style={styles.trafficLights}>
+                <View style={[styles.trafficDot, { backgroundColor: '#FF5F57' }]} />
+                <View style={[styles.trafficDot, { backgroundColor: '#FEBC2E' }]} />
+                <View style={[styles.trafficDot, { backgroundColor: '#28C840' }]} />
+              </View>
+              <Txt style={styles.chromeTitle}>luma</Txt>
+            </View>
+            <View style={styles.desktopBody}>
+              <DesktopSidebar
+                activeTab={tab}
+                onNavigate={setTab}
+                onOpenSettings={() => setSettingsOpen(true)}
+                onNewChat={() => {
+                  setTab('assistant');
+                  clearChat();
+                }}
+              />
+              <View style={styles.desktopMain}>{screens(true)}</View>
+            </View>
+          </>
+        ) : (
+          <>
+            {screens(false)}
+            <TabBar active={tab} onChange={setTab} />
+            {drawerOpen ? (
+              <BotDrawer
+                activeTab={tab}
+                onClose={() => setDrawerOpen(false)}
+                onNavigate={setTab}
+                onOpenSettings={() => setSettingsOpen(true)}
+                onNewChat={() => {
+                  setTab('assistant');
+                  clearChat();
+                }}
+              />
+            ) : null}
+          </>
+        )}
 
         {settingsOpen ? (
           <View style={styles.overlay}>
             <SettingsScreen onClose={() => setSettingsOpen(false)} />
           </View>
-        ) : null}
-
-        {drawerOpen ? (
-          <BotDrawer
-            activeTab={tab}
-            onClose={() => setDrawerOpen(false)}
-            onNavigate={setTab}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onNewChat={() => {
-              setTab('assistant');
-              clearChat();
-            }}
-          />
         ) : null}
       </View>
 
@@ -211,6 +258,47 @@ const styles = StyleSheet.create({
   },
   appNative: {
     flex: 1,
+  },
+  windowChrome: {
+    height: 34,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    backgroundColor: '#0B0B0B',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+    position: 'relative',
+  },
+  trafficLights: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    zIndex: 2,
+  },
+  trafficDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+  },
+  chromeTitle: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    fontFamily: 'SpaceGrotesk_500Medium',
+    fontSize: 11,
+    letterSpacing: 0.2,
+    color: colors.faint,
+  },
+  desktopBody: {
+    flex: 1,
+    flexDirection: 'row',
+    minHeight: 0,
+  },
+  desktopMain: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: colors.bg,
   },
   overlay: {
     position: 'absolute',

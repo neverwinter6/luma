@@ -38,7 +38,8 @@ import {
 
 type Props = {
   onOpenSettings: () => void;
-  onOpenMenu: () => void;
+  onOpenMenu?: () => void;
+  desktop?: boolean;
 };
 
 const PROMPTS = [
@@ -121,7 +122,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   );
 }
 
-export function AssistantScreen({ onOpenSettings, onOpenMenu }: Props) {
+export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }: Props) {
   const { data, profile, typing, sendMessage, clearChat } = useAppStore();
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -174,14 +175,16 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu }: Props) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerIdentity}>
-          <Pressable
-            onPress={onOpenMenu}
-            accessibilityRole="button"
-            accessibilityLabel="Open sidebar"
-            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
-          >
-            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
-          </Pressable>
+          {onOpenMenu ? (
+            <Pressable
+              onPress={onOpenMenu}
+              accessibilityRole="button"
+              accessibilityLabel="Open sidebar"
+              style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+            >
+              <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+            </Pressable>
+          ) : null}
           <Orb size={31} />
           <View style={styles.headerText}>
             <Txt style={styles.botName}>Luma</Txt>
@@ -264,7 +267,7 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu }: Props) {
                     onPress={() => sendSuggestion(item.prompt)}
                     style={({ pressed }) => [styles.promptCard, pressed && styles.pressed]}
                   >
-                    <Plus size={13} color={colors.lime} strokeWidth={2.2} />
+                    <Plus size={13} color={colors.muted} strokeWidth={2.2} />
                     <Txt style={styles.promptText}>{item.label}</Txt>
                   </Pressable>
                 ))}
@@ -316,7 +319,11 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu }: Props) {
       <View
         style={[
           styles.composerWrap,
-          { paddingBottom: Math.max(insets.bottom, 10) + 74 },
+          {
+            paddingBottom: desktop
+              ? Math.max(insets.bottom, 14) + 2
+              : Math.max(insets.bottom, 10) + 74,
+          },
         ]}
       >
         <View style={styles.composer}>
@@ -378,6 +385,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
+    width: '100%',
+    maxWidth: 780,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -439,6 +449,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   chatContent: {
+    width: '100%',
+    maxWidth: 780,
+    alignSelf: 'center',
     paddingHorizontal: 17,
     paddingTop: 12,
     paddingBottom: 8,
@@ -686,6 +699,9 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   composerWrap: {
+    width: '100%',
+    maxWidth: 780,
+    alignSelf: 'center',
     paddingHorizontal: 14,
     paddingTop: 5,
     backgroundColor: colors.bg,

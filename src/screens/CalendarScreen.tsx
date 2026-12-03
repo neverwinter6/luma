@@ -33,7 +33,7 @@ import {
 type Props = {
   onEditTask: (task: Task) => void;
   onOpenAssistant: () => void;
-  onOpenMenu: () => void;
+  onOpenMenu?: () => void;
 };
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -123,14 +123,16 @@ export function CalendarScreen({ onEditTask, onOpenAssistant, onOpenMenu }: Prop
     <Screen>
       <View style={styles.topBar}>
         <View style={styles.brandGroup}>
-          <Pressable
-            onPress={onOpenMenu}
-            accessibilityRole="button"
-            accessibilityLabel="Open sidebar"
-            style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
-          >
-            <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
-          </Pressable>
+          {onOpenMenu ? (
+            <Pressable
+              onPress={onOpenMenu}
+              accessibilityRole="button"
+              accessibilityLabel="Open sidebar"
+              style={({ pressed }) => [styles.menuButton, pressed && styles.pressed]}
+            >
+              <Menu size={17} color={colors.inkSoft} strokeWidth={1.9} />
+            </Pressable>
+          ) : null}
           <Wordmark size={24} />
         </View>
         <AddButton onPress={openNewEvent} label="New event" />

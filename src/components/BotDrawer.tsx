@@ -13,7 +13,6 @@ import type { TabKey } from './TabBar';
 import { useAppStore } from '../store/AppStore';
 import { AGENTS, AgentAvatar } from './AgentAvatar';
 import { Orb } from './Orb';
-import { Wordmark } from './Wordmark';
 import { Txt } from './Txt';
 import { colors, fonts } from '../theme';
 
@@ -78,15 +77,28 @@ export function BotDrawer({
         ]}
       >
         <View style={styles.header}>
-          <Wordmark size={24} />
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Close sidebar"
-            style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
-          >
-            <X size={16} color={colors.muted} strokeWidth={2} />
-          </Pressable>
+          <Txt style={styles.drawerTitle}>Chats</Txt>
+          <View style={styles.headerActions}>
+            <Pressable
+              onPress={() => {
+                onNewChat();
+                onClose();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="New conversation"
+              style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
+            >
+              <Plus size={14} color={colors.inkSoft} strokeWidth={2} />
+            </Pressable>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Close sidebar"
+              style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
+            >
+              <X size={15} color={colors.muted} strokeWidth={2} />
+            </Pressable>
+          </View>
         </View>
 
         <ScrollView
@@ -94,19 +106,7 @@ export function BotDrawer({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.sectionHeader}>
-            <Txt style={styles.sectionLabel}>Bots</Txt>
-            <Pressable
-              onPress={() => {
-                onNewChat();
-                onClose();
-              }}
-              style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-              accessibilityLabel="New conversation"
-            >
-              <Plus size={14} color={colors.ink} strokeWidth={2.2} />
-            </Pressable>
-          </View>
+          <Txt style={styles.sectionLabel}>Today</Txt>
 
           {AGENTS.map((agent) => {
             const active = agent.tab === activeTab;
@@ -148,7 +148,7 @@ export function BotDrawer({
                 Today's conversation
               </Txt>
               <Txt style={styles.recentMeta}>
-                {data.messages.length} messages · just now
+                {data.messages.length} {data.messages.length === 1 ? 'message' : 'messages'} · just now
               </Txt>
             </View>
             <ChevronRight size={14} color={colors.faint} strokeWidth={1.8} />
@@ -246,6 +246,17 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
+  },
+  drawerTitle: {
+    fontFamily: fonts.semi,
+    fontSize: 18,
+    letterSpacing: -0.4,
+    color: colors.ink,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   closeButton: {
     width: 30,

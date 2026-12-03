@@ -40,7 +40,7 @@ export function TabBar({ active, onChange }: Props) {
               <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
                 <Icon
                   size={18}
-                  color={isActive ? colors.lime : colors.faint}
+                  color={isActive ? colors.dark : colors.faint}
                   strokeWidth={isActive ? 2.2 : 1.8}
                 />
               </View>
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconWrapActive: {
-    backgroundColor: colors.limeSoft,
+    backgroundColor: colors.white,
   },
   label: {
     fontFamily: fonts.medium,
