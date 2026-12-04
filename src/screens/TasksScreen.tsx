@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ArrowUpRight, Check, Menu, Plus, Inbox } from 'lucide-react-native';
+import { ArrowUpRight, Check, Menu, Plus, Inbox } from '../components/icons';
 import type { Task } from '../types';
 import { useAppStore } from '../store/AppStore';
 import { Screen } from '../components/Screen';

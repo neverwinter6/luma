@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowRight } from 'lucide-react-native';
+import { ArrowRight } from '../components/icons';
 import { useAuth } from '../auth/AuthProvider';
 import { Orb } from '../components/Orb';
 import { Txt } from '../components/Txt';

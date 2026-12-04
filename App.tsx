@@ -57,6 +57,13 @@ export default function App() {
     JetBrainsMono_500Medium,
   });
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof navigator === 'undefined') return;
+    document.getElementById('boot')?.remove();
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  }, []);
+
   return (
     <SafeAreaProvider>
       <AuthProvider>

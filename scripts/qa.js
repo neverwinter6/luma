@@ -59,6 +59,12 @@ async function main() {
   await tab('Luma');
   await page.screenshot({ path: path.join(OUT, '11-assistant.png') });
 
+  await page.getByLabel('Open settings').first().click();
+  await page.waitForTimeout(400);
+  await page.getByText('On-device', { exact: true }).click();
+  await page.getByLabel('Close settings').first().click();
+  await page.waitForTimeout(350);
+
   const chatInput = page.locator('textarea').last();
   await chatInput.fill('Block focus time tomorrow at 9am');
   await page.keyboard.press('Enter');
@@ -211,6 +217,11 @@ async function main() {
   await mp.screenshot({ path: path.join(OUT, '22-mobile-calendar.png') });
   await mtab('Luma');
   await mp.screenshot({ path: path.join(OUT, '23-mobile-assistant.png') });
+  await mp.getByLabel('Open settings').first().click();
+  await mp.waitForTimeout(400);
+  await mp.getByText('On-device', { exact: true }).click();
+  await mp.getByLabel('Close settings').first().click();
+  await mp.waitForTimeout(300);
   await mp.locator('textarea').last().fill('What matters most?');
   await mp.keyboard.press('Enter');
   await mp.waitForTimeout(1400);

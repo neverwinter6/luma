@@ -9,7 +9,7 @@ export const defaultProfile: Profile = {
   role: 'Product lead',
   workStart: '09:00',
   workEnd: '18:00',
-  aiMode: 'local',
+  aiMode: 'free',
   apiBase: 'https://api.openai.com/v1',
   apiKey: '',
   model: 'gpt-4.1-mini',

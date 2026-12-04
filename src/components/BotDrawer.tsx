@@ -7,7 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { ChevronRight, Plus, Settings2, X } from 'lucide-react-native';
+import { ChevronRight, Plus, Settings2, X } from './icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabKey } from './TabBar';
 import { useAppStore } from '../store/AppStore';

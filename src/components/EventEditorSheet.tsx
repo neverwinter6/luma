@@ -16,7 +16,7 @@ import {
   ExternalLink,
   MapPin,
   Trash2,
-} from 'lucide-react-native';
+} from './icons';
 import { differenceInMinutes, format } from 'date-fns';
 import type { CalendarEvent, EventCategory } from '../types';
 import { BottomSheet } from './BottomSheet';

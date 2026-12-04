@@ -1,6 +1,6 @@
 # Luma
 
-A desktop-first AI work copilot for tasks and calendar, built with Expo and React Native.
+A mobile-ready AI work copilot for tasks and calendar, built with Expo and React Native.
 
 Luma pairs a conversational assistant with a real task list and calendar. It understands natural language and voice, writes changes locally, and shows a receipt for every action. The interface borrows the dark, roster-first language of modern bot workspaces: a near-black canvas, a persistent **Chats** sidebar, mac-style window chrome, glossy 3D bot avatars, white pill actions, and restrained acid-green status accents.
 
@@ -18,6 +18,7 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 ## What it does
 
 - **Luma chat** — create tasks, book or move calendar blocks, complete tasks, get a daily overview, and ask what to focus on.
+- **Free cloud AI** — a keyless public model (Pollinations) is the default, so the assistant answers with real AI out of the box. It falls back to the on-device brain when the free limit is reached.
 - **Voice notes & instructions** — speak a request in the browser with Web Speech or record on native and transcribe through your cloud AI. Voice messages are marked in the transcript.
 - **Accounts** — email/password and Google sign-in through Neon Auth, with per-user local workspaces. Google uses Neon’s shared OAuth app for now.
 - **Reminders** — local native notifications or installed-PWA notifications 10 minutes before tasks and events.
@@ -26,9 +27,9 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 - **Today** — live AI brief, workday metrics, next event, priorities, and a 25-minute focus mode.
 - **Tasks** — projects, priorities, due dates, times, notes, filters, and full create/edit/complete/delete flows.
 - **Calendar** — week strip, full month picker, day agenda, colored category rails, free-time insight, and event editing.
-- **Settings** — profile, work hours, on-device or cloud AI, and data tools.
+- **Settings** — profile, work hours, free cloud / on-device / your own key, and data tools.
 - **Local-first** — every task, event, and message is persisted on-device. No account or backend is required.
-- **PWA ready** — the web build ships with a manifest, app icons, and standalone display.
+- **PWA ready** — manifest, app icons, standalone display, boot splash, and a service worker that caches the app shell and JS for fast repeat loads.
 
 ## Design system
 
@@ -48,6 +49,8 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 </p>
 
 On desktop the app renders as a 1180px window with traffic-light chrome, a 264px **Chats** sidebar, and a centered conversation column. On narrow screens the sidebar becomes a slide-in roster and the bottom bar keeps Today, Tasks, Calendar, and Luma one tap away.
+
+The mobile build is tuned for phones: a static boot splash while the JS loads, a keyboard-aware composer, 16px inputs to stop iOS focus zoom, larger touch targets, and a service worker that caches the shell and JS for fast repeat launches. Per-icon imports and a lightweight auth client keep the main JS bundle around **1.2 MB** instead of the original 4.4 MB.
 
 Assistant messages are plain text on the canvas, user messages are white rounded panels, actions appear as bordered receipts, and the composer carries the model selector. The bot roster uses a shared clay/gloss system with individual expressions: calm Planner, grinning Runner, and surprised Scheduler.
 
@@ -109,15 +112,21 @@ Reminders live under **Settings → Reminders**. Native uses local notifications
 
 ## AI modes
 
-### Luma Local (default)
+### Free cloud (default)
 
-The built-in assistant parses language on-device. It handles task creation, event scheduling, completion, rescheduling, daily overviews, and day planning with no network request or API key. Workday hours are respected when planning; after hours it shifts the plan to tomorrow.
+Luma ships with a **keyless free model** at `text.pollinations.ai`. No signup or API key is required. The assistant sends the current date, open tasks, and upcoming events as context, then applies structured actions locally. It is a public demo model with a light rate limit (roughly one reply every 45 seconds per visitor). When it is busy or unavailable, Luma answers on-device and says so.
 
-### Cloud model (optional)
+Switch to another mode in **Settings → Intelligence**.
 
-Go to **Settings → Intelligence → Cloud model** and enter an OpenAI-compatible API base, model, and key. Luma sends the current date, open tasks, and upcoming events as context, expects structured JSON actions back, and applies them locally. Failures fall back to the on-device assistant with a visible notice.
+### Luma Local
 
-> This is a prototype. The key is stored in local AsyncStorage. In production, proxy model calls through a server and keep keys off the client.
+The built-in assistant parses language entirely on-device. It handles task creation, event scheduling, completion, rescheduling, daily overviews, and day planning with no network request or API key. Use it when you want zero network dependence.
+
+### Your API key
+
+Go to **Settings → Intelligence → Your API key** and enter an OpenAI-compatible base, model, and key. Requests go directly from the browser to that provider. Failures fall back to the on-device assistant with a visible notice.
+
+> This is a prototype. A custom key is stored in local AsyncStorage. For production, proxy model calls through a server and keep keys off the client.
 
 ## Project map
 
@@ -160,8 +169,9 @@ The browser smoke test covers:
 - creating a calendar event
 - assistant actions that mutate tasks and events
 - after-hours day planning
-- settings, focus mode, persistence across reload, and PWA manifest loading
-- no horizontal overflow and no console errors
+- free AI mode plus task creation from a free-model reply
+- settings, focus mode, persistence across reload, service worker registration, and PWA manifest loading
+- mobile boot splash, keyboard-safe composer, 16px inputs, no horizontal overflow, and no console errors
 
 Serve `dist/` at `http://127.0.0.1:8082`, then:
 
@@ -173,6 +183,7 @@ Artifacts are written to `qa/`, which is gitignored.
 
 ## Known limits / next up
 
+- Free cloud is a public demo with a light rate limit; free traffic goes through Pollinations, not a private backend.
 - Production auth is paused in guest mode until the Neon Auth trusted-domain configuration is completed.
 - Task/event data is scoped by account locally but has not been synced to Postgres yet.
 - Browser reminders work while Luma is open or installed; there is no server push worker yet.

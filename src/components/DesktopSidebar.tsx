@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Plus, Settings2 } from 'lucide-react-native';
+import { Plus, Settings2 } from './icons';
 import type { TabKey } from './TabBar';
 import { useAppStore } from '../store/AppStore';
 import { AGENTS, AgentAvatar } from './AgentAvatar';

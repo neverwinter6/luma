@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { format } from 'date-fns';
-import { MapPin } from 'lucide-react-native';
+import { MapPin } from './icons';
 import type { CalendarEvent } from '../types';
 import { categoryColor, colors, fonts } from '../theme';
 import { formatDuration } from '../lib/dates';

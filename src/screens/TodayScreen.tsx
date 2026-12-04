@@ -10,7 +10,7 @@ import {
   Play,
   Settings2,
   Sparkles,
-} from 'lucide-react-native';
+} from '../components/icons';
 import { format } from 'date-fns';
 import type { Task } from '../types';
 import { useAppStore } from '../store/AppStore';

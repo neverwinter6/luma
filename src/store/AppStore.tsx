@@ -22,7 +22,8 @@ import { getAssistantReply } from '../lib/assistant';
 import { defaultProfile, createSeedData, greetingWithContext } from '../data/seed';
 
 const DATA_KEY = '@luma/data/v1';
-const PROFILE_KEY = '@luma/profile/v1';
+const PROFILE_KEY = '@luma/profile/v2';
+const LEGACY_PROFILE_KEY = '@luma/profile/v1';
 
 const makeId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
@@ -129,6 +130,7 @@ export function AppStoreProvider({
 }) {
   const dataKey = `${DATA_KEY}:${userId}`;
   const profileKey = `${PROFILE_KEY}:${userId}`;
+  const legacyProfileKey = `${LEGACY_PROFILE_KEY}:${userId}`;
   const seedName = initialName?.trim() || defaultProfile.name;
   const [data, setData] = useState<AppData>(() => createSeedData(seedName));
   const [profile, setProfile] = useState<Profile>({ ...defaultProfile, name: seedName });
@@ -145,15 +147,20 @@ export function AppStoreProvider({
     let mounted = true;
     async function hydrate() {
       try {
-        const [storedData, storedProfile] = await Promise.all([
+        const [storedData, currentProfile, legacyProfile] = await Promise.all([
           AsyncStorage.getItem(dataKey),
           AsyncStorage.getItem(profileKey),
+          AsyncStorage.getItem(legacyProfileKey),
         ]);
         if (!mounted) return;
+        const storedProfile = currentProfile ?? legacyProfile;
         let nextProfile = { ...defaultProfile, name: seedName };
         if (storedProfile) {
           try {
-            nextProfile = { ...defaultProfile, ...(JSON.parse(storedProfile) as Partial<Profile>) };
+            const parsed = JSON.parse(storedProfile) as Partial<Profile>;
+            nextProfile = { ...defaultProfile, ...parsed };
+            // Older local-only profiles get the new free cloud default once.
+            if (!currentProfile && parsed.aiMode !== 'cloud') nextProfile.aiMode = 'free';
           } catch {
             nextProfile = { ...defaultProfile, name: seedName };
           }

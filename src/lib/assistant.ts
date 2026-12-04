@@ -810,9 +810,14 @@ async function cloudAssistant(
   now: Date,
 ): Promise<AssistantReply | null> {
   const profile = context.profile;
-  if (profile.aiMode !== 'cloud' || !profile.apiKey.trim()) return null;
-  const base = profile.apiBase.trim().replace(/\/$/, '');
+  if (profile.aiMode === 'local') return null;
+  const free = profile.aiMode === 'free';
+  if (!free && !profile.apiKey.trim()) return null;
+  const base = free
+    ? 'https://text.pollinations.ai/openai'
+    : profile.apiBase.trim().replace(/\/$/, '');
   if (!base) return null;
+  const endpoint = free ? base : `${base}/chat/completions`;
 
   const openTasks = context.tasks
     .filter((task) => !task.done)
@@ -867,14 +872,14 @@ Rules: create actions only when the user clearly asks to change their data. Refe
   const timeout = setTimeout(() => controller.abort(), 22000);
 
   try {
-    const response = await fetch(`${base}/chat/completions`, {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${profile.apiKey.trim()}`,
+        ...(!free && profile.apiKey ? { Authorization: `Bearer ${profile.apiKey.trim()}` } : {}),
       },
       body: JSON.stringify({
-        model: profile.model || 'gpt-4.1-mini',
+        model: free ? 'openai-fast' : profile.model || 'gpt-4.1-mini',
         temperature: 0.35,
         messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: text }],
       }),
@@ -890,12 +895,18 @@ Rules: create actions only when the user clearly asks to change their data. Refe
       .replace(/^```(?:json)?\s*/i, '')
       .replace(/\s*```$/i, '')
       .trim();
-    const parsed = JSON.parse(cleaned) as { reply?: unknown; actions?: unknown };
-    if (typeof parsed.reply !== 'string' || !parsed.reply.trim()) return null;
-    return {
-      text: parsed.reply.trim(),
-      actions: sanitizeRemoteActions(parsed.actions, context),
-    };
+    try {
+      const parsed = JSON.parse(cleaned) as { reply?: unknown; actions?: unknown };
+      if (typeof parsed.reply === 'string' && parsed.reply.trim()) {
+        return {
+          text: parsed.reply.trim(),
+          actions: sanitizeRemoteActions(parsed.actions, context),
+        };
+      }
+    } catch {
+      // Some public demo models return plain prose. Keep the useful reply.
+    }
+    return { text: content, actions: [] };
   } catch {
     return null;
   } finally {
@@ -909,14 +920,15 @@ export async function getAssistantReply(
   now = new Date(),
 ): Promise<AssistantReply> {
   const local = localAssistant(text, context, now);
-  if (context.profile.aiMode !== 'cloud') return local;
+  if (context.profile.aiMode === 'local') return local;
 
   const remote = await cloudAssistant(text, context, now);
   if (remote) return remote;
 
+  const mode = context.profile.aiMode === 'free' ? 'The free cloud model' : 'The cloud model';
   return {
     ...local,
-    text: `${local.text}\n\nI couldn't reach the cloud model, so I answered on-device.`,
+    text: `${local.text}\n\n${mode} is unavailable right now, so I answered on-device.`,
   };
 }
 

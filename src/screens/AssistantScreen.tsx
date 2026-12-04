@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -24,7 +25,7 @@ import {
   Square,
   SquarePen,
   X,
-} from 'lucide-react-native';
+} from '../components/icons';
 import { format } from 'date-fns';
 import type { AssistantAction, ChatMessage } from '../types';
 import { useAppStore } from '../store/AppStore';
@@ -136,6 +137,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
 export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }: Props) {
   const { data, profile, typing, sendMessage, clearChat } = useAppStore();
   const [input, setInput] = useState('');
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
   const hasUserMessages = data.messages.some((message) => message.role === 'user');
@@ -162,6 +164,20 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
     return () => clearTimeout(timer);
   }, [data.messages.length, typing]);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => {
+      setKeyboardOpen(true);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 140);
+    });
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const handleVoiceTranscript = useCallback(
     (text: string) => {
@@ -190,14 +206,24 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
     sendMessage(suggestion);
   };
 
-  const modelLabel =
-    profile.aiMode === 'cloud' && profile.apiKey
-      ? profile.model || 'CLOUD'
+  const hasOwnCloud = profile.aiMode === 'cloud' && Boolean(profile.apiKey);
+  const modelLabel = hasOwnCloud
+    ? profile.model || 'CLOUD'
+    : profile.aiMode === 'free'
+      ? 'LUMA-FREE'
       : 'LUMA-1';
-  const modelMode = profile.aiMode === 'cloud' && profile.apiKey ? 'CLOUD' : 'ON-DEVICE';
+  const modelMode = hasOwnCloud
+    ? 'CLOUD'
+    : profile.aiMode === 'free'
+      ? 'FREE CLOUD'
+      : 'ON-DEVICE';
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoider}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
       <View style={styles.header}>
         <View style={styles.headerIdentity}>
           {onOpenMenu ? (
@@ -347,7 +373,7 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
           {
             paddingBottom: desktop
               ? Math.max(insets.bottom, 14) + 2
-              : Math.max(insets.bottom, 10) + 74,
+              : Math.max(insets.bottom, 10) + (keyboardOpen ? 8 : 74),
           },
         ]}
       >
@@ -427,6 +453,7 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
             <View style={styles.composerActions}>
               <Pressable
                 onPress={voice.toggle}
+                hitSlop={8}
                 disabled={typing || voice.status === 'transcribing'}
                 style={({ pressed }) => [
                   styles.micButton,
@@ -472,6 +499,7 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
           Luma can make mistakes. Your data is stored on this device.
         </Txt>
       </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -480,6 +508,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  keyboardAvoider: {
+    flex: 1,
   },
   header: {
     width: '100%',
@@ -847,9 +878,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   micButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 9,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.line,
@@ -947,8 +978,8 @@ const styles = StyleSheet.create({
     marginTop: -2,
   },
   sendButton: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: colors.white,
     alignItems: 'center',

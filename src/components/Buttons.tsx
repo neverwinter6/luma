@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
-import { Check, Plus } from 'lucide-react-native';
+import { Check, Plus } from './icons';
 import { colors, fonts, radius } from '../theme';
 import { Txt } from './Txt';
 

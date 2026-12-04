@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle } from 'react-native-svg';
-import { Play, Pause, RotateCcw, X } from 'lucide-react-native';
+import { Play, Pause, RotateCcw, X } from './icons';
 import { useAppStore } from '../store/AppStore';
 import { Txt } from '../components/Txt';
 import { Orb } from '../components/Orb';

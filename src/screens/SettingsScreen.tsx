@@ -25,7 +25,7 @@ import {
   Sparkles,
   Trash2,
   UserRound,
-} from 'lucide-react-native';
+} from '../components/icons';
 import { useAppStore } from '../store/AppStore';
 import { useAuth } from '../auth/AuthProvider';
 import { Txt } from '../components/Txt';
@@ -203,8 +203,10 @@ export function SettingsScreen({ onClose }: Props) {
               <Txt style={styles.introTitle}>Luma</Txt>
               <Txt style={styles.introSub}>
                 {profile.aiMode === 'cloud'
-                  ? 'A cloud model with your context.'
-                  : 'A private assistant that works offline.'}
+                  ? 'Your own cloud model, with your context.'
+                  : profile.aiMode === 'free'
+                    ? 'A free cloud model. No key needed.'
+                    : 'A private assistant that works offline.'}
               </Txt>
             </View>
           </View>
@@ -226,6 +228,22 @@ export function SettingsScreen({ onClose }: Props) {
           </Pressable>
 
           <Pressable
+            onPress={() => updateProfile({ aiMode: 'free' })}
+            style={({ pressed }) => [styles.modeRow, pressed && styles.pressed]}
+          >
+            <View style={[styles.modeIcon, { backgroundColor: colors.lavenderSoft }]}>
+              <Sparkles size={17} color={colors.ink} strokeWidth={1.8} />
+            </View>
+            <View style={styles.modeText}>
+              <Txt style={styles.modeTitle}>Free cloud</Txt>
+              <Txt style={styles.modeSub}>No key. Public model, light rate limit.</Txt>
+            </View>
+            <View style={[styles.radio, profile.aiMode === 'free' && styles.radioActive]}>
+              {profile.aiMode === 'free' ? <View style={styles.radioDot} /> : null}
+            </View>
+          </Pressable>
+
+          <Pressable
             onPress={() => updateProfile({ aiMode: 'cloud' })}
             style={({ pressed }) => [styles.modeRow, pressed && styles.pressed]}
           >
@@ -233,13 +251,20 @@ export function SettingsScreen({ onClose }: Props) {
               <Cloud size={17} color={colors.ink} strokeWidth={1.8} />
             </View>
             <View style={styles.modeText}>
-              <Txt style={styles.modeTitle}>Cloud model</Txt>
-              <Txt style={styles.modeSub}>Connect an OpenAI-compatible API.</Txt>
+              <Txt style={styles.modeTitle}>Your API key</Txt>
+              <Txt style={styles.modeSub}>OpenAI-compatible, your own limits.</Txt>
             </View>
             <View style={[styles.radio, profile.aiMode === 'cloud' && styles.radioActive]}>
               {profile.aiMode === 'cloud' ? <View style={styles.radioDot} /> : null}
             </View>
           </Pressable>
+
+          {profile.aiMode === 'free' ? (
+            <Txt style={styles.aiNote}>
+              Free cloud is a keyless public demo powered by Pollinations. Messages go
+              to that public model; if it is busy, Luma falls back to its on-device brain.
+            </Txt>
+          ) : null}
 
           {profile.aiMode === 'cloud' ? (
             <View style={styles.cloudFields}>
@@ -733,6 +758,15 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 1,
     backgroundColor: colors.dark,
+  },
+  aiNote: {
+    fontFamily: fonts.sans,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.faint,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
   cloudFields: {
     marginTop: 4,

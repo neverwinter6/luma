@@ -7,7 +7,7 @@ import {
   View,
   type ScrollViewInstance,
 } from 'react-native';
-import { CalendarDays, Clock, Flag, FolderKanban, Trash2 } from 'lucide-react-native';
+import { CalendarDays, Clock, Flag, FolderKanban, Trash2 } from './icons';
 import type { Priority, Project, Task } from '../types';
 import { BottomSheet } from './BottomSheet';
 import { PrimaryButton } from './Buttons';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { CalendarDays, House, ListTodo, Sparkles } from 'lucide-react-native';
+import { CalendarDays, House, ListTodo, Sparkles } from './icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
 import { Txt } from './Txt';

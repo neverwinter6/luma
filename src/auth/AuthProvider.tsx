@@ -7,7 +7,6 @@ import React, {
   useState,
 } from 'react';
 import { Platform } from 'react-native';
-import { createAuthClient } from '@neondatabase/auth';
 
 export type AuthUser = {
   id: string;
@@ -27,12 +26,12 @@ type AuthContextValue = {
 };
 
 const AUTH_ENABLED = process.env.EXPO_PUBLIC_AUTH_ENABLED === 'true';
-const AUTH_URL = AUTH_ENABLED ? process.env.EXPO_PUBLIC_NEON_AUTH_URL?.trim() : undefined;
+const AUTH_URL = AUTH_ENABLED
+  ? process.env.EXPO_PUBLIC_NEON_AUTH_URL?.trim().replace(/\/$/, '')
+  : undefined;
 const LOCAL_USER: AuthUser = { id: 'local', email: null, name: 'Alex' };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const client = AUTH_URL ? createAuthClient(AUTH_URL) : null;
 
 function mapUser(raw: any): AuthUser | null {
   if (!raw?.id) return null;
@@ -46,88 +45,103 @@ function mapUser(raw: any): AuthUser | null {
   };
 }
 
-function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === 'string' && error) return error;
-  if (error && typeof error === 'object' && 'message' in error) {
-    const message = (error as { message?: unknown }).message;
-    if (typeof message === 'string' && message) return message;
+function messageFrom(payload: any, fallback: string): string {
+  return (
+    payload?.message ||
+    payload?.error?.message ||
+    payload?.error ||
+    (typeof payload === 'string' ? payload : '') ||
+    fallback
+  );
+}
+
+async function authRequest(path: string, init: RequestInit = {}): Promise<any> {
+  if (!AUTH_URL) throw new Error('Authentication is not configured.');
+  const response = await fetch(`${AUTH_URL}${path}`, {
+    credentials: 'include',
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init.headers ?? {}),
+    },
+  });
+  const text = await response.text();
+  let payload: any = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = text;
   }
-  return fallback;
+  if (!response.ok) {
+    throw new Error(messageFrom(payload, 'Authentication request failed.'));
+  }
+  return payload;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(!client);
-  const [user, setUser] = useState<AuthUser | null>(client ? null : LOCAL_USER);
+  const [ready, setReady] = useState(!AUTH_URL);
+  const [user, setUser] = useState<AuthUser | null>(AUTH_URL ? null : LOCAL_USER);
 
-  const loadSession = useCallback(async () => {
-    if (!client) {
+  const loadSession = useCallback(async (): Promise<AuthUser | null> => {
+    if (!AUTH_URL) {
       setUser(LOCAL_USER);
       setReady(true);
-      return;
+      return LOCAL_USER;
     }
     try {
-      const result: any = await client.getSession();
-      setUser(mapUser(result?.data?.user ?? result?.data?.session?.user));
+      const result = await authRequest('/get-session');
+      const next = mapUser(result?.user ?? result?.session?.user);
+      setUser(next);
+      return next;
     } catch {
       setUser(null);
+      return null;
     } finally {
       setReady(true);
     }
   }, []);
 
   useEffect(() => {
-    loadSession();
+    void loadSession();
   }, [loadSession]);
 
   const signInEmail = useCallback(async (email: string, password: string) => {
-    if (!client) throw new Error('Authentication is not configured.');
-    const result: any = await client.signIn.email({ email, password });
-    if (result?.error) {
-      throw new Error(errorMessage(result.error, 'Could not sign in.'));
-    }
-    const signedIn = mapUser(result?.data?.user);
+    const result = await authRequest('/sign-in/email', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    const signedIn = mapUser(result?.user);
     if (signedIn) {
       setUser(signedIn);
       setReady(true);
       return;
     }
-    const session: any = await client.getSession();
-    const sessionUser = mapUser(session?.data?.user ?? session?.data?.session?.user);
+    const sessionUser = await loadSession();
     if (!sessionUser) throw new Error('Signed in, but the session could not be loaded.');
-    setUser(sessionUser);
-    setReady(true);
-  }, []);
+  }, [loadSession]);
 
   const signUpEmail = useCallback(
     async (name: string, email: string, password: string) => {
-      if (!client) throw new Error('Authentication is not configured.');
-      const result: any = await client.signUp.email({ name, email, password });
-      if (result?.error) {
-        throw new Error(errorMessage(result.error, 'Could not create your account.'));
-      }
-      const created = mapUser(result?.data?.user);
-      if (created && result?.data?.session) {
+      const result = await authRequest('/sign-up/email', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, password }),
+      });
+      const created = mapUser(result?.user);
+      if (created && result?.session) {
         setUser(created);
         setReady(true);
         return;
       }
-      const session: any = await client.getSession();
-      const sessionUser = mapUser(session?.data?.user ?? session?.data?.session?.user);
-      if (sessionUser) {
-        setUser(sessionUser);
-        setReady(true);
-        return;
-      }
+      const sessionUser = await loadSession();
+      if (sessionUser) return;
       throw new Error(
         'Account created. Check your email to verify it, then come back and sign in.',
       );
     },
-    [],
+    [loadSession],
   );
 
   const signInGoogle = useCallback(async () => {
-    if (!client) throw new Error('Authentication is not configured.');
     if (Platform.OS !== 'web') {
       throw new Error(
         'Google sign-in opens in the browser version of Luma. Use email on the native app.',
@@ -135,26 +149,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const callbackURL =
       typeof window !== 'undefined' ? window.location.origin : undefined;
-    const result: any = await client.signIn.social({
-      provider: 'google',
-      callbackURL,
+    const result = await authRequest('/sign-in/social', {
+      method: 'POST',
+      body: JSON.stringify({ provider: 'google', callbackURL }),
     });
-    if (result?.error) {
-      throw new Error(errorMessage(result.error, 'Could not start Google sign-in.'));
+    if (result?.url && typeof window !== 'undefined') {
+      window.location.assign(result.url);
+      return;
     }
-    const url = result?.data?.url;
-    if (url && typeof window !== 'undefined') {
-      window.location.assign(url);
-    }
+    throw new Error(messageFrom(result, 'Could not start Google sign-in.'));
   }, []);
 
   const signOut = useCallback(async () => {
-    if (!client) {
+    if (!AUTH_URL) {
       setUser(LOCAL_USER);
       return;
     }
     try {
-      await client.signOut();
+      await authRequest('/sign-out', { method: 'POST', body: '{}' });
     } finally {
       setUser(null);
     }
@@ -162,7 +174,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      configured: Boolean(client),
+      configured: Boolean(AUTH_URL),
       ready,
       user,
       signInEmail,

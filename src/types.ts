@@ -29,7 +29,7 @@ export type Profile = {
   role: string;
   workStart: string;
   workEnd: string;
-  aiMode: 'local' | 'cloud';
+  aiMode: 'local' | 'free' | 'cloud';
   apiBase: string;
   apiKey: string;
   model: string;

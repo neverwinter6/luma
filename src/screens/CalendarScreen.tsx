@@ -7,7 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Menu,
-} from 'lucide-react-native';
+} from '../components/icons';
 import { addDays, differenceInMinutes, format, isSameMonth } from 'date-fns';
 import type { CalendarEvent, Task } from '../types';
 import { useAppStore } from '../store/AppStore';
