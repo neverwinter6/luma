@@ -812,12 +812,31 @@ async function cloudAssistant(
   const profile = context.profile;
   if (profile.aiMode === 'local') return null;
   const free = profile.aiMode === 'free';
-  if (!free && !profile.apiKey.trim()) return null;
+  const openrouter = profile.aiMode === 'openrouter';
+  if (openrouter && !profile.openrouterKey.trim()) return null;
+  if (!free && !openrouter && !profile.apiKey.trim()) return null;
   const base = free
     ? 'https://text.pollinations.ai/openai'
-    : profile.apiBase.trim().replace(/\/$/, '');
+    : openrouter
+      ? 'https://openrouter.ai/api/v1'
+      : profile.apiBase.trim().replace(/\/$/, '');
   if (!base) return null;
   const endpoint = free ? base : `${base}/chat/completions`;
+  const model = free
+    ? 'openai-fast'
+    : openrouter
+      ? profile.openrouterModel.trim() || 'openrouter/free'
+      : profile.model || 'gpt-4.1-mini';
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (!free) {
+    headers.Authorization = `Bearer ${
+      (openrouter ? profile.openrouterKey : profile.apiKey).trim()
+    }`;
+  }
+  if (openrouter) {
+    headers['HTTP-Referer'] = 'https://luma-seven-xi.vercel.app';
+    headers['X-Title'] = 'Luma';
+  }
 
   const openTasks = context.tasks
     .filter((task) => !task.done)
@@ -874,12 +893,9 @@ Rules: create actions only when the user clearly asks to change their data. Refe
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(!free && profile.apiKey ? { Authorization: `Bearer ${profile.apiKey.trim()}` } : {}),
-      },
+      headers,
       body: JSON.stringify({
-        model: free ? 'openai-fast' : profile.model || 'gpt-4.1-mini',
+        model,
         temperature: 0.35,
         messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: text }],
       }),
@@ -922,10 +938,23 @@ export async function getAssistantReply(
   const local = localAssistant(text, context, now);
   if (context.profile.aiMode === 'local') return local;
 
+  const profile = context.profile;
+  if (profile.aiMode === 'openrouter' && !profile.openrouterKey.trim()) {
+    return {
+      ...local,
+      text: `${local.text}\n\nConnect OpenRouter in Settings to use cloud models.`,
+    };
+  }
+
   const remote = await cloudAssistant(text, context, now);
   if (remote) return remote;
 
-  const mode = context.profile.aiMode === 'free' ? 'The free cloud model' : 'The cloud model';
+  const mode =
+    profile.aiMode === 'free'
+      ? 'The free cloud model'
+      : profile.aiMode === 'openrouter'
+        ? 'OpenRouter'
+        : 'The cloud model';
   return {
     ...local,
     text: `${local.text}\n\n${mode} is unavailable right now, so I answered on-device.`,

@@ -29,10 +29,12 @@ export type Profile = {
   role: string;
   workStart: string;
   workEnd: string;
-  aiMode: 'local' | 'free' | 'cloud';
+  aiMode: 'local' | 'free' | 'openrouter' | 'cloud';
   apiBase: string;
   apiKey: string;
   model: string;
+  openrouterKey: string;
+  openrouterModel: string;
   notificationsEnabled: boolean;
 };
 

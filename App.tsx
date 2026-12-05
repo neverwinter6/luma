@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Platform,
   StyleSheet,
   View,
@@ -42,6 +43,7 @@ import { FocusModal } from './src/components/FocusModal';
 import { colors, shadow } from './src/theme';
 import { toDateKey } from './src/lib/dates';
 import { syncReminders } from './src/lib/notifications';
+import { completeOpenRouterAuth } from './src/lib/openrouter';
 
 export default function App() {
   // Fonts load in the background. Rendering immediately avoids a blank black
@@ -103,7 +105,17 @@ function AppGate() {
 
 function Root() {
   const { width, height } = useWindowDimensions();
-  const { addTask, updateTask, deleteTask, clearChat, data, profile } = useAppStore();
+  const {
+    addTask,
+    updateTask,
+    deleteTask,
+    clearChat,
+    data,
+    profile,
+    hydrated,
+    updateProfile,
+  } = useAppStore();
+  const oauthHandled = useRef(false);
   const [tab, setTab] = useState<TabKey>('assistant');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -116,6 +128,29 @@ function Root() {
     if (!profile.notificationsEnabled) return;
     syncReminders(data.tasks, data.events, true).catch(() => undefined);
   }, [data.tasks, data.events, profile.notificationsEnabled]);
+
+  useEffect(() => {
+    if (!hydrated || oauthHandled.current || Platform.OS !== 'web') return;
+    oauthHandled.current = true;
+    completeOpenRouterAuth()
+      .then((key) => {
+        if (!key) return;
+        updateProfile({
+          aiMode: 'openrouter',
+          openrouterKey: key,
+          openrouterModel: profile.openrouterModel || 'openrouter/free',
+        });
+        setSettingsOpen(true);
+      })
+      .catch((error: unknown) => {
+        Alert.alert(
+          'OpenRouter',
+          error instanceof Error
+            ? error.message
+            : 'Could not connect OpenRouter. Try again.',
+        );
+      });
+  }, [hydrated, updateProfile, profile.openrouterModel]);
 
   const isDesktop = Platform.OS === 'web' && width >= 1000;
   const isFramed = Platform.OS === 'web' && width >= 680;

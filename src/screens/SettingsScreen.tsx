@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Cloud,
   Cpu,
+  ExternalLink,
   Eye,
   EyeOff,
   KeyRound,
@@ -37,6 +38,7 @@ import {
   sendTestNotification,
   syncReminders,
 } from '../lib/notifications';
+import { beginOpenRouterAuth } from '../lib/openrouter';
 
 type Props = {
   onClose: () => void;
@@ -50,6 +52,7 @@ export function SettingsScreen({ onClose }: Props) {
   const [notice, setNotice] = useState('');
   const [signingOut, setSigningOut] = useState(false);
   const [notifBusy, setNotifBusy] = useState(false);
+  const [openrouterBusy, setOpenrouterBusy] = useState(false);
 
   const initials = profile.name
     .trim()
@@ -204,9 +207,11 @@ export function SettingsScreen({ onClose }: Props) {
               <Txt style={styles.introSub}>
                 {profile.aiMode === 'cloud'
                   ? 'Your own cloud model, with your context.'
-                  : profile.aiMode === 'free'
-                    ? 'A free cloud model. No key needed.'
-                    : 'A private assistant that works offline.'}
+                  : profile.aiMode === 'openrouter'
+                    ? 'OpenRouter models, billed to your account.'
+                    : profile.aiMode === 'free'
+                      ? 'A free cloud model. No key needed.'
+                      : 'A private assistant that works offline.'}
               </Txt>
             </View>
           </View>
@@ -244,6 +249,22 @@ export function SettingsScreen({ onClose }: Props) {
           </Pressable>
 
           <Pressable
+            onPress={() => updateProfile({ aiMode: 'openrouter' })}
+            style={({ pressed }) => [styles.modeRow, pressed && styles.pressed]}
+          >
+            <View style={[styles.modeIcon, { backgroundColor: colors.blueSoft }]}>
+              <ExternalLink size={17} color={colors.ink} strokeWidth={1.8} />
+            </View>
+            <View style={styles.modeText}>
+              <Txt style={styles.modeTitle}>OpenRouter</Txt>
+              <Txt style={styles.modeSub}>One-click connect or paste a key.</Txt>
+            </View>
+            <View style={[styles.radio, profile.aiMode === 'openrouter' && styles.radioActive]}>
+              {profile.aiMode === 'openrouter' ? <View style={styles.radioDot} /> : null}
+            </View>
+          </Pressable>
+
+          <Pressable
             onPress={() => updateProfile({ aiMode: 'cloud' })}
             style={({ pressed }) => [styles.modeRow, pressed && styles.pressed]}
           >
@@ -264,6 +285,109 @@ export function SettingsScreen({ onClose }: Props) {
               Free cloud is a keyless public demo powered by Pollinations. Messages go
               to that public model; if it is busy, Luma falls back to its on-device brain.
             </Txt>
+          ) : null}
+
+          {profile.aiMode === 'openrouter' ? (
+            <View style={styles.cloudFields}>
+              {profile.openrouterKey.trim() ? (
+                <View style={styles.connectedRow}>
+                  <View style={styles.connectedDot} />
+                  <Txt style={styles.connectedText}>Connected to OpenRouter</Txt>
+                  <Pressable
+                    onPress={() => updateProfile({ openrouterKey: '' })}
+                    hitSlop={8}
+                    accessibilityLabel="Disconnect OpenRouter"
+                  >
+                    <Txt style={styles.disconnectText}>Disconnect</Txt>
+                  </Pressable>
+                </View>
+              ) : Platform.OS === 'web' ? (
+                <Pressable
+                  onPress={async () => {
+                    setOpenrouterBusy(true);
+                    try {
+                      await beginOpenRouterAuth();
+                    } catch (error) {
+                      flash(
+                        error instanceof Error
+                          ? error.message
+                          : 'Could not start OpenRouter sign-in.',
+                      );
+                      setOpenrouterBusy(false);
+                    }
+                  }}
+                  disabled={openrouterBusy}
+                  style={({ pressed }) => [styles.connectRow, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Connect OpenRouter"
+                >
+                  <View style={styles.orBadge}>
+                    <Txt style={styles.orBadgeText}>OR</Txt>
+                  </View>
+                  <View style={styles.connectText}>
+                    <Txt style={styles.connectTitle}>
+                      {openrouterBusy ? 'Opening OpenRouter…' : 'Connect OpenRouter'}
+                    </Txt>
+                    <Txt style={styles.connectSub}>
+                      One click. Your key stays on this device.
+                    </Txt>
+                  </View>
+                  <ExternalLink size={14} color={colors.muted} strokeWidth={1.8} />
+                </Pressable>
+              ) : (
+                <Txt style={styles.aiNote}>
+                  Connect in the web app, or paste an OpenRouter key below.
+                </Txt>
+              )}
+
+              <View style={styles.cloudField}>
+                <View style={styles.labelWithIcon}>
+                  <KeyRound size={12} color={colors.muted} strokeWidth={1.8} />
+                  <Txt style={styles.fieldLabel}>API key</Txt>
+                </View>
+                <View style={styles.keyWrap}>
+                  <TextInput
+                    value={profile.openrouterKey}
+                    onChangeText={(openrouterKey) => updateProfile({ openrouterKey })}
+                    placeholder="sk-or-v1-…"
+                    placeholderTextColor={colors.faint}
+                    style={styles.keyInput}
+                    secureTextEntry={!showKey}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <Pressable
+                    onPress={() => setShowKey((value) => !value)}
+                    style={styles.eyeButton}
+                    accessibilityLabel={showKey ? 'Hide OpenRouter key' : 'Show OpenRouter key'}
+                  >
+                    {showKey ? (
+                      <EyeOff size={16} color={colors.muted} strokeWidth={1.8} />
+                    ) : (
+                      <Eye size={16} color={colors.muted} strokeWidth={1.8} />
+                    )}
+                  </Pressable>
+                </View>
+              </View>
+
+              <View style={styles.cloudField}>
+                <Txt style={styles.fieldLabel}>Model</Txt>
+                <TextInput
+                  value={profile.openrouterModel}
+                  onChangeText={(openrouterModel) => updateProfile({ openrouterModel })}
+                  placeholder="openrouter/free"
+                  placeholderTextColor={colors.faint}
+                  style={styles.cloudInput}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+
+              <Txt style={styles.cloudNote}>
+                openrouter/free routes across free models. Requests go directly from this
+                device to OpenRouter and are billed to your account.
+              </Txt>
+            </View>
           ) : null}
 
           {profile.aiMode === 'cloud' ? (
@@ -767,6 +891,68 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: colors.line,
+  },
+  connectedRow: {
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  connectedDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.lime,
+  },
+  connectedText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    color: colors.inkSoft,
+  },
+  disconnectText: {
+    fontFamily: fonts.medium,
+    fontSize: 10,
+    color: colors.muted,
+  },
+  connectRow: {
+    minHeight: 52,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surfaceAlt,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  orBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  orBadgeText: {
+    fontFamily: fonts.bold,
+    fontSize: 9,
+    letterSpacing: -0.2,
+    color: colors.dark,
+  },
+  connectText: {
+    flex: 1,
+    gap: 1,
+  },
+  connectTitle: {
+    fontFamily: fonts.semi,
+    fontSize: 11.5,
+    color: colors.ink,
+  },
+  connectSub: {
+    fontFamily: fonts.sans,
+    fontSize: 9.5,
+    color: colors.muted,
   },
   cloudFields: {
     marginTop: 4,

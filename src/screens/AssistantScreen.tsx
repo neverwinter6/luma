@@ -207,16 +207,21 @@ export function AssistantScreen({ onOpenSettings, onOpenMenu, desktop = false }:
   };
 
   const hasOwnCloud = profile.aiMode === 'cloud' && Boolean(profile.apiKey);
+  const hasOpenRouter = profile.aiMode === 'openrouter' && Boolean(profile.openrouterKey);
   const modelLabel = hasOwnCloud
     ? profile.model || 'CLOUD'
-    : profile.aiMode === 'free'
-      ? 'LUMA-FREE'
-      : 'LUMA-1';
+    : hasOpenRouter
+      ? 'OPENROUTER'
+      : profile.aiMode === 'free'
+        ? 'LUMA-FREE'
+        : 'LUMA-1';
   const modelMode = hasOwnCloud
     ? 'CLOUD'
-    : profile.aiMode === 'free'
-      ? 'FREE CLOUD'
-      : 'ON-DEVICE';
+    : hasOpenRouter
+      ? 'OPENROUTER'
+      : profile.aiMode === 'free'
+        ? 'FREE CLOUD'
+        : 'ON-DEVICE';
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>

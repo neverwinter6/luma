@@ -13,6 +13,8 @@ export const defaultProfile: Profile = {
   apiBase: 'https://api.openai.com/v1',
   apiKey: '',
   model: 'gpt-4.1-mini',
+  openrouterKey: '',
+  openrouterModel: 'openrouter/free',
   notificationsEnabled: false,
 };
 

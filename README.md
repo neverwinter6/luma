@@ -18,6 +18,7 @@ Luma pairs a conversational assistant with a real task list and calendar. It und
 ## What it does
 
 - **Luma chat** — create tasks, book or move calendar blocks, complete tasks, get a daily overview, and ask what to focus on.
+- **OpenRouter** — one-click PKCE connection, `openrouter/free` by default, and any OpenRouter model ID supported. The key is stored on-device.
 - **Free cloud AI** — a keyless public model (Pollinations) is the default, so the assistant answers with real AI out of the box. It falls back to the on-device brain when the free limit is reached.
 - **Voice notes & instructions** — speak a request in the browser with Web Speech or record on native and transcribe through your cloud AI. Voice messages are marked in the transcript.
 - **Accounts** — email/password and Google sign-in through Neon Auth, with per-user local workspaces. Google uses Neon’s shared OAuth app for now.
@@ -118,6 +119,14 @@ Luma ships with a **keyless free model** at `text.pollinations.ai`. No signup or
 
 Switch to another mode in **Settings → Intelligence**.
 
+### OpenRouter
+
+Go to **Settings → Intelligence → OpenRouter → Connect OpenRouter**. The app uses OpenRouter's OAuth PKCE flow: you approve access on OpenRouter, it returns a key, and Luma stores it locally. No client secret or server is involved.
+
+The default model is `openrouter/free`, which routes across OpenRouter's free models. Replace the model field with any OpenRouter model ID if you want a paid one. Requests are sent directly from the device with the `HTTP-Referer` and `X-Title` headers.
+
+Manual key entry is available on native or if OAuth is blocked. To browse free models, see [openrouter.ai/models](https://openrouter.ai/models?max_price=0).
+
 ### Luma Local
 
 The built-in assistant parses language entirely on-device. It handles task creation, event scheduling, completion, rescheduling, daily overviews, and day planning with no network request or API key. Use it when you want zero network dependence.
@@ -184,6 +193,7 @@ Artifacts are written to `qa/`, which is gitignored.
 ## Known limits / next up
 
 - Free cloud is a public demo with a light rate limit; free traffic goes through Pollinations, not a private backend.
+- OpenRouter requests run directly from the browser using a locally stored key. OpenRouter's free-model limits and account settings apply.
 - Production auth is paused in guest mode until the Neon Auth trusted-domain configuration is completed.
 - Task/event data is scoped by account locally but has not been synced to Postgres yet.
 - Browser reminders work while Luma is open or installed; there is no server push worker yet.
@@ -196,3 +206,5 @@ Artifacts are written to `qa/`, which is gitignored.
 The app is deployed on Vercel at **https://luma-seven-xi.vercel.app**. The Vite-style Expo export is served from `dist/` with a service worker and SPA fallback.
 
 To enable hosted auth on a future deployment, add the Vercel origin as a trusted domain in Neon Auth, set `EXPO_PUBLIC_AUTH_ENABLED=true` and `EXPO_PUBLIC_NEON_AUTH_URL`, then redeploy.
+
+To connect a model, open **Settings → Intelligence → OpenRouter → Connect OpenRouter** on the deployed site. The OAuth callback returns to the same origin. If you use a different domain, keep the app on the root path or update `CALLBACK_PATH` in `src/lib/openrouter.ts`.
